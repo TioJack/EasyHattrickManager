@@ -24,11 +24,15 @@
           <div class="player-editor-age">
             <label>
               <span>{{ 'ehm.years' | translate | firstCapitalize }}</span>
-              <input class="form-control form-control-sm" name="age" type="number" [(ngModel)]="draft.age" min="15" max="44" step="1" required pattern="[0-9]+">
+              <input class="form-control form-control-sm" name="age" type="number" #ageYears="ngModel"
+                     [(ngModel)]="draft.age" (ngModelChange)="adjustArrivalAge(ageYears.valid && ageDays.valid)"
+                     min="15" max="44" step="1" required pattern="[0-9]+">
             </label>
             <label>
               <span>{{ 'ehm.days' | translate | firstCapitalize }}</span>
-              <input class="form-control form-control-sm" name="ageDays" type="number" [(ngModel)]="draft.ageDays" min="0" max="111" step="1" required pattern="[0-9]+">
+              <input class="form-control form-control-sm" name="ageDays" type="number" #ageDays="ngModel"
+                     [(ngModel)]="draft.ageDays" (ngModelChange)="adjustArrivalAge(ageYears.valid && ageDays.valid)"
+                     min="0" max="111" step="1" required pattern="[0-9]+">
             </label>
           </div>
         </fieldset>
@@ -37,11 +41,12 @@
           <div class="player-editor-age">
             <label>
               <span>{{ 'ehm.years' | translate | firstCapitalize }}</span>
-              <input class="form-control form-control-sm" name="inclusionAge" type="number" [(ngModel)]="draft.inclusionAge" min="17" max="44" step="1" required pattern="[0-9]+">
+              <input class="form-control form-control-sm" name="inclusionAge" type="number" [(ngModel)]="draft.inclusionAge" [min]="minimumArrival.years" max="44" step="1" required pattern="[0-9]+">
             </label>
             <label>
               <span>{{ 'ehm.days' | translate | firstCapitalize }}</span>
-              <input class="form-control form-control-sm" name="inclusionAgeDays" type="number" [(ngModel)]="draft.inclusionAgeDays" min="0" max="111" step="1" required pattern="[0-9]+">
+              <input class="form-control form-control-sm" name="inclusionAgeDays" type="number" [(ngModel)]="draft.inclusionAgeDays"
+                     [min]="draft.inclusionAge === minimumArrival.years ? minimumArrival.days : 0" max="111" step="1" required pattern="[0-9]+">
             </label>
           </div>
         </fieldset>

@@ -125,6 +125,22 @@ class CustomPlayerServiceTest {
         player.setInclusionAge(17);
         player.setInclusionAgeDays(112);
         assertThrows(IllegalArgumentException.class, () -> service.calculate(player));
+        player.setInclusionAgeDays(0);
+        assertDoesNotThrow(() -> service.calculate(player));
+    }
+
+    @Test
+    void rejectsArrivalBeforeThePlayerAgeInYearsAndDays() {
+        PlayerInfo player = player().toBuilder().inclusionAge(18).inclusionAgeDays(111).build();
+        assertThrows(IllegalArgumentException.class, () -> service.calculate(player));
+        player.setInclusionAge(19);
+        player.setInclusionAgeDays(34);
+        assertThrows(IllegalArgumentException.class, () -> service.calculate(player));
+        player.setInclusionAgeDays(35);
+        assertDoesNotThrow(() -> service.calculate(player));
+        player.setInclusionAge(20);
+        player.setInclusionAgeDays(0);
+        assertDoesNotThrow(() -> service.calculate(player));
     }
 
     private PlayerInfo player() {

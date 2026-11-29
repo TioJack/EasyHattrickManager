@@ -28,6 +28,7 @@ export class PlayerCardCompactComponent implements OnInit, OnChanges {
   @Output() playerSave = new EventEmitter<PlayerInfo>();
   @Output() deleteRequested = new EventEmitter<void>();
   draft?: PlayerInfo;
+  minimumArrival = {years: 17, days: 0};
   isSavingPlayer = false;
   playerCalculationFailed = false;
   readonly specialtyOptions = [0, 1, 2, 3, 4, 5, 6, 8];
@@ -63,13 +64,35 @@ export class PlayerCardCompactComponent implements OnInit, OnChanges {
     }
   }
 
+  private getMinimumArrival(player: PlayerInfo): {years: number; days: number} {
+    return player.age >= 17 ? {years: player.age, days: player.ageDays ?? 0} : {years: 17, days: 0};
+  }
+
+  adjustArrivalAge(validAge: boolean | null): void {
+    const draft = this.draft;
+    if (!draft || !validAge) {
+      return;
+    }
+    const wasAtMinimum = draft.inclusionAge === this.minimumArrival.years && draft.inclusionAgeDays === this.minimumArrival.days;
+    const minimum = this.getMinimumArrival(draft);
+    const isBelowMinimum = draft.inclusionAge == null || draft.inclusionAge < minimum.years
+      || (draft.inclusionAge === minimum.years && (draft.inclusionAgeDays ?? -1) < minimum.days);
+    if (wasAtMinimum || isBelowMinimum) {
+      draft.inclusionAge = minimum.years;
+      draft.inclusionAgeDays = minimum.days;
+    }
+    this.minimumArrival = minimum;
+  }
+
   private initializeDraft(): void {
     if (!this.player) {
       return;
     }
     this.draft = structuredClone(this.player);
-    this.draft.inclusionAge ??= Math.max(17, this.draft.age);
-    this.draft.inclusionAgeDays ??= this.draft.age < 17 ? 0 : this.draft.ageDays;
+    const minimum = this.getMinimumArrival(this.draft);
+    this.minimumArrival = minimum;
+    this.draft.inclusionAge ??= minimum.years;
+    this.draft.inclusionAgeDays ??= this.draft.inclusionAge === minimum.years ? minimum.days : 0;
     this.draft.firstName = this.getPlayerFullName(this.player);
     this.draft.lastName = '';
     this.draft.nickName = '';

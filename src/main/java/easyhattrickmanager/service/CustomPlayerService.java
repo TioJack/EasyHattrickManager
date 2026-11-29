@@ -22,7 +22,9 @@ public class CustomPlayerService {
             || player.getPlayerForm() < 0 || player.getPlayerForm() > 8) {
             throw new IllegalArgumentException("Invalid custom player age, form or identifier");
         }
-        inclusionAgeInDays(player);
+        if (inclusionAgeInDays(player) < player.getAge() * DAYS_PER_YEAR + player.getAgeDays()) {
+            throw new IllegalArgumentException("Custom player inclusion age cannot be lower than the player age");
+        }
         PlayerSubSkillInfo sub = player.getPlayerSubSkill();
         if (sub == null) {
             sub = PlayerSubSkillInfo.builder().build();

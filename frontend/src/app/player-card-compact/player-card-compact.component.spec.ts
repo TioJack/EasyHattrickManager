@@ -182,11 +182,56 @@ describe('Inline custom player editor', () => {
     setField('inclusionAgeDays', '112');
     submit();
     expect(dataService.calculateCustomPlayer).not.toHaveBeenCalled();
+    setField('inclusionAgeDays', '0');
+    submit();
+    expect(dataService.calculateCustomPlayer.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+      age: 15, ageDays: 70, inclusionAge: 17, inclusionAgeDays: 0
+    }));
     setField('inclusionAgeDays', '20');
     submit();
     expect(dataService.calculateCustomPlayer.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
       age: 15, ageDays: 70, inclusionAge: 17, inclusionAgeDays: 20
     }));
+  });
+
+  it('moves the arrival fields to the new minimum and preserves a valid later arrival', async () => {
+    const fixture = await editor({age: 18, ageDays: 35});
+    const root: HTMLElement = fixture.nativeElement;
+    const field = (name: string) => root.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+    const setField = async (name: string, value: string) => {
+      const input = field(name);
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+    const arrival = () => [field('inclusionAge').value, field('inclusionAgeDays').value];
+    const submit = () => root.querySelector('form')!.dispatchEvent(new Event('submit', {cancelable: true}));
+
+    await setField('age', '19');
+    expect(arrival()).toEqual(['19', '35']);
+    await setField('ageDays', '36');
+    expect(arrival()).toEqual(['19', '36']);
+
+    await setField('inclusionAgeDays', '35');
+    submit();
+    expect(dataService.calculateCustomPlayer).not.toHaveBeenCalled();
+
+    await setField('inclusionAge', '20');
+    await setField('inclusionAgeDays', '0');
+    await setField('ageDays', '40');
+    expect(arrival()).toEqual(['20', '0']);
+
+    await setField('age', '20');
+    expect(arrival()).toEqual(['20', '40']);
+    await setField('age', '');
+    expect(arrival()).toEqual(['20', '40']);
+    await setField('age', '16');
+    expect(arrival()).toEqual(['17', '0']);
+
+    submit();
+    expect(dataService.calculateCustomPlayer.calls.allArgs().map(([player]) => [player.inclusionAge, player.inclusionAgeDays]))
+      .toEqual([[17, 0]]);
   });
 
   it('shows the edit pencil and a tinted card for a custom player', async () => {
