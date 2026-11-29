@@ -83,6 +83,29 @@
   color: green;
 }
 
+.condition-bar-red {
+  --skill-bar-fill: #dd4140;
+}
+
+.condition-bar-orange {
+  --skill-bar-fill: #f5a104;
+}
+
+.condition-bar-yellow {
+  --skill-bar-fill: #f1c40a;
+}
+
+.condition-bar-red,
+.condition-bar-orange,
+.condition-bar-yellow {
+  --skill-bar-text: #000;
+}
+
+.weekly-change {
+  flex: 0 0 1rem;
+  line-height: 1;
+}
+
 .htms-table {
   table-layout: fixed;
   margin: 0;

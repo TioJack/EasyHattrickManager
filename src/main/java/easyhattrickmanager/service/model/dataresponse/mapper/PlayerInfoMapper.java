@@ -26,6 +26,9 @@ public interface PlayerInfoMapper {
     @Mapping(target = "playerSubSkill", source = "playerSubSkill")
     @Mapping(target = "playerFormInfo", source = "calculatedForm")
     @Mapping(target = "playerExpInfo", source = "calculatedExp")
+    @Mapping(target = "inclusionAge", ignore = true)
+    @Mapping(target = "inclusionAgeDays", ignore = true)
+    @Mapping(target = "ageReference", ignore = true)
     PlayerInfo toInfo(Player player, PlayerData playerData, PlayerTraining playerTraining, PlayerSubSkill playerSubSkill, PlayerForm calculatedForm, PlayerExp calculatedExp);
 
     @Mapping(target = "pieces", source = "setPieces")

@@ -55,6 +55,69 @@ describe('Player sublevel edit controls and views', () => {
     fixture.detectChanges();
   }
 
+  it('uses the condition colors on the form and stamina fills only', () => {
+    const card: HTMLElement = fixture.nativeElement.querySelector('app-player-card');
+    const fill = (skill: string) => card.querySelector(`td[title="ht.skill-${skill}"] + td .bar-level`)!;
+    const player = fixture.componentInstance.player;
+    const colors = [
+      [2, 'rgb(221, 65, 64)'],
+      [3, 'rgb(245, 161, 4)'], [4, 'rgb(245, 161, 4)'],
+      [5, 'rgb(241, 196, 10)'], [6, 'rgb(241, 196, 10)'],
+      [7, 'rgb(89, 150, 93)']
+    ] as const;
+    player.keeperSkill = 2;
+
+    for (const [level, color] of colors) {
+      player.playerForm = level;
+      player.staminaSkill = level;
+      fixture.detectChanges();
+      expect(getComputedStyle(fill('form')).backgroundColor).toBe(color);
+      expect(getComputedStyle(fill('stamina')).backgroundColor).toBe(color);
+    }
+    expect(getComputedStyle(fill('keeper')).backgroundColor).toBe('rgb(89, 150, 93)');
+  });
+
+  it('leaves only the weekly change slot between the card bars and values', () => {
+    const player = fixture.componentInstance.player;
+    delete player.changes;
+    fixture.detectChanges();
+    const card: HTMLElement = fixture.nativeElement.querySelector('app-player-card');
+    const rows = ['form', 'stamina'].map(skill => {
+      const label = card.querySelector(`td[title="ht.skill-${skill}"]`)!;
+      const skillCell = label.nextElementSibling!;
+      const bar = skillCell.querySelector('.ht-bar')!;
+      const slot = skillCell.querySelector('.weekly-change')!;
+      return {bar, slot, value: slot.nextElementSibling!};
+    });
+    const arrow = (slot: Element) => slot.querySelector('app-skill-change-indicator');
+    const positions = rows.map(({value}) => value.getBoundingClientRect().left);
+
+    for (const {bar, slot, value} of rows) {
+      expect(arrow(slot)).toBeNull();
+      const slotBounds = slot.getBoundingClientRect();
+      expect(slotBounds.width).toBeGreaterThan(0);
+      expect(bar.getBoundingClientRect().right).toBe(slotBounds.left);
+      expect(value.getBoundingClientRect().left).toBe(slotBounds.right);
+    }
+
+    player.changes = {playerForm: 1, staminaSkill: -1};
+    fixture.detectChanges();
+    expect(rows.map(({slot}) => arrow(slot)?.textContent?.trim())).toEqual(['▲', '▼']);
+    rows.forEach(({bar, slot, value}, index) => {
+      expect(arrow(bar)).toBeNull();
+      expect(value.textContent?.trim()).toBe('7');
+      expect(arrow(slot)!.getBoundingClientRect().right).toBe(value.getBoundingClientRect().left);
+      expect(value.getBoundingClientRect().left).toBe(positions[index]);
+    });
+
+    player.changes = {playerForm: 0, staminaSkill: 0};
+    fixture.detectChanges();
+    rows.forEach(({slot, value}, index) => {
+      expect(arrow(slot)).toBeNull();
+      expect(value.getBoundingClientRect().left).toBe(positions[index]);
+    });
+  });
+
   it('shows decimals while editing and preserves the draft when switching from card to table', () => {
     expect(input()).toBeNull();
     edit();

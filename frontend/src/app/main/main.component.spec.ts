@@ -172,7 +172,8 @@ describe('Planner custom players', () => {
     component.trainingPlans = [{typeId: 4, weeks: 4, coach: 5, assistants: 10, intensity: 100, stamina: 10}];
     component.addCustomPlayer();
     tick();
-    const player = {...component.customPlayers[0], firstName: 'Prospect', age: 19, scorerSkill: 12};
+    const player = {...component.customPlayers[0], firstName: 'Prospect', age: 16, ageDays: 100, scorerSkill: 12,
+      inclusionAge: 17, inclusionAgeDays: 3};
     component.saveCustomPlayer(player);
     component.trainingPlanPercents[-1] = [50];
     state.savePlannerState();
@@ -185,7 +186,7 @@ describe('Planner custom players', () => {
     expect(component.trainingPlanPercents[-1]).toEqual([50]);
     expect(component.editingCustomPlayerIds.size).toBe(0);
     const request = state.buildTeamTrainingRequest(false);
-    expect(request.players[1]).toEqual({player, inclusionWeek: 1});
+    expect(request.players[1]).toEqual({player: {...player, ageReference: {season: 90, week: 3}}, inclusionWeek: 3});
     expect(request.participations.find((item: any) => item.playerId === -1).participation).toBe(50);
   }));
 
@@ -213,6 +214,143 @@ describe('Planner custom players', () => {
     const request = state.buildTeamTrainingRequestFromPlanner(planner);
     expect(request.players.some((entry: any) => entry.player.id === player.id)).toBeTrue();
   }));
+
+  it('keeps a juvenile out until the first training update on or after incorporation', () => {
+    component.trainingPlans = [{typeId: 4, weeks: 2, coach: 5, assistants: 10, intensity: 100, stamina: 10}];
+    component.customPlayers = [{id: -1, age: 16, ageDays: 100, inclusionAge: 17, inclusionAgeDays: 3} as PlayerInfo];
+    component.saveCustomPlayer(component.customPlayers[0]);
+    const player = component.customPlayers[0];
+    expect(player.ageReference).toEqual({season: 90, week: 3});
+    expect(state.buildTeamTrainingRequest(false).players.find((entry: any) => entry.player.id === -1).inclusionWeek).toBe(3);
+    expect(component.isPlanStageActive(-1, 0)).toBeFalse();
+    expect(component.getPlannerLeadingMask(-1)?.widthPercent).toBe(100);
+
+    expect(state.getPlannerTrainingPlayers({...week, week: 4, date: '2026-11-24T12:00:00Z'})
+      .find((entry: any) => entry.player.id === -1).inclusionWeek).toBe(2);
+    expect(state.getPlannerTrainingPlayers(week, component.trainingPlans, [{...player, inclusionAgeDays: 2}])
+      .find((entry: any) => entry.player.id === -1).inclusionWeek).toBe(2);
+    expect(state.getPlannerTrainingPlayers({...week, season: 91, week: 1}, component.trainingPlans,
+      [{...player, ageReference: {season: 90, week: 16}}])
+      .find((entry: any) => entry.player.id === -1).inclusionWeek).toBe(2);
+  });
+
+  it('shows an unincorporated juvenile at the final age without adding training', () => {
+    const juvenile = {
+      id: -1, age: 16, ageDays: 93, ageReference: {season: 90, week: 2},
+      inclusionAge: 17, inclusionAgeDays: 3, scorerSkill: 5, playerSubSkill: {scorer: 0.25}
+    } as PlayerInfo;
+    component.customPlayers = [juvenile];
+    component.trainingPlans = [{typeId: 4, weeks: 2, coach: 5, assistants: 10, intensity: 100, stamina: 10}];
+    state.buildTeamTrainingRequest(false);
+    state.applyTeamTrainingResponse({
+      endWeek: {...week, week: 5, date: '2026-12-01T12:00:00Z'},
+      weekPlayers: {1: component.basePlayers, 2: component.basePlayers}
+    }, week);
+
+    expect(component.getPlannerResultPlayer(-1)).toEqual(jasmine.objectContaining({
+      age: 17, ageDays: 2, scorerSkill: 5, playerSubSkill: jasmine.objectContaining({scorer: 0.25})
+    }));
+    expect(juvenile.ageDays).toBe(93);
+    expect(component.teamTrainingResponse!.weekPlayers[2].some(player => player.id === -1)).toBeFalse();
+
+    const trained = {...juvenile, age: 17, ageDays: 9, scorerSkill: 6};
+    state.applyTeamTrainingResponse({
+      endWeek: {...week, week: 6, date: '2026-12-08T12:00:00Z'},
+      weekPlayers: {1: component.basePlayers, 2: component.basePlayers, 3: [trained]}
+    }, week);
+    expect(component.getPlannerResultPlayer(-1)).toBe(trained);
+  });
+
+  it('adds exactly one Hattrick year to an unincorporated juvenile over 16 weeks', () => {
+    const start = {...week, date: '2026-03-20T00:00:00+01:00'};
+    play.getCurrentWeekInfo.and.returnValue(start);
+    const juvenile = {
+      id: -1, age: 15, ageDays: 67, ageReference: {season: 90, week: 3}, inclusionAge: 17, inclusionAgeDays: 0
+    } as PlayerInfo;
+    component.customPlayers = [juvenile];
+    component.trainingPlans = [{typeId: 4, weeks: 16, coach: 5, assistants: 10, intensity: 100, stamina: 10}];
+    const request = state.buildTeamTrainingRequest(false);
+    state.applyTeamTrainingResponse({
+      endWeek: {...week, season: 91, date: '2026-07-09T23:00:00Z'},
+      weekPlayers: {16: component.basePlayers}
+    }, request.iniWeek);
+
+    expect(component.getPlannerResultPlayer(-1)).toEqual(jasmine.objectContaining({age: 16, ageDays: 67}));
+  });
+
+  it('compares the saved custom player in the same week on both sides of the follow-up', () => {
+    const player = {id: -1, age: 15, ageDays: 67} as PlayerInfo;
+    const firstPlanned = {...player, age: 17, ageDays: 39, defenderSkill: 5};
+    const nextPlanned = {...firstPlanned, ageDays: 46, defenderSkill: 6};
+    const nextProjected = {...nextPlanned, defenderSkill: 5};
+    state.applyViewerFollowUpResponse({
+      initialPlayers: [player],
+      weekTrainingPlanned: {28: {}, 29: {}},
+      weekPlayersPlanned: {28: [firstPlanned], 29: [nextPlanned]},
+      weekPlayersPlannedFromActual: {28: [firstPlanned], 29: [nextProjected]}
+    }, {players: [{player, inclusionWeek: 28}]});
+
+    expect(component.getViewerRealLeadingMask(-1)?.widthPercent).toBeCloseTo(27 / 29 * 100);
+    state.viewerSelectedWeekByPlayerId[-1] = 27;
+    expect(component.getViewerPlannedComparablePlayer(-1)).toBeNull();
+    expect(component.getViewerEstimatedComparablePlayer(-1)).toBeNull();
+    state.viewerSelectedWeekByPlayerId[-1] = 28;
+    expect(component.getViewerPlannedComparablePlayer(-1)).toBe(firstPlanned);
+    expect(component.getViewerEstimatedComparablePlayer(-1)).toBe(firstPlanned);
+    state.viewerSelectedWeekByPlayerId[-1] = 29;
+    expect(component.getViewerPlannedComparablePlayer(-1)).toBe(nextPlanned);
+    expect(component.getViewerEstimatedComparablePlayer(-1)).toBe(nextProjected);
+  });
+
+  it('covers the received timeline when the plan ends before a juvenile enters', () => {
+    const player = {id: -1, age: 15, ageDays: 67} as PlayerInfo;
+    const [realPlayer] = component.basePlayers;
+    state.applyViewerFollowUpResponse({
+      initialPlayers: [player, realPlayer],
+      weekTrainingPlanned: {1: {}, 16: {}},
+      weekPlayersPlanned: {1: [realPlayer], 16: [realPlayer]},
+      weekPlayersPlannedFromActual: {1: [realPlayer], 16: [realPlayer]}
+    }, {players: [{player, inclusionWeek: 28}, {player: realPlayer, inclusionWeek: 1}]});
+
+    expect(component.getViewerRealLeadingMask(-1)).toEqual({widthPercent: 100});
+    expect(component.isViewerRealWeekActive(-1, 16)).toBeFalse();
+    expect(component.getViewerRealWeekTooltip(state.viewerPlayerRows[0], state.viewerStageComparisons[15], 15)).toBe('');
+    expect(component.getViewerRealLeadingMask(realPlayer.id)).toBeNull();
+    expect(component.isViewerRealWeekActive(realPlayer.id, 16)).toBeTrue();
+  });
+
+  it('uses the saved incorporation week even when a historical plan only has projections after the last real week', () => {
+    const player = {
+      id: -1, age: 15, ageDays: 65, ageReference: {season: 90, week: 3}, inclusionAge: 17, inclusionAgeDays: 34
+    } as PlayerInfo;
+    const [realPlayer] = component.basePlayers;
+    const weekPlayersPlanned = Object.fromEntries(Array.from({length: 112}, (_, index) => [
+      index + 1, index + 1 < 28 ? [realPlayer] : [realPlayer, player]
+    ]));
+    const planner = {
+      iniSeason: week.season, iniWeek: week.week, customPlayers: [player],
+      trainingPlans: [{typeId: 5, weeks: 112, coach: 5, assistants: 10, intensity: 100, stamina: 10}],
+      teamTrainingResponse: {endWeek: week, weekPlayers: weekPlayersPlanned}
+    };
+    state.selectedTeam = {weeklyData: [{...week, players: [realPlayer]}]};
+    const saved = state.getViewerFollowUpState(planner);
+    expect(saved.request.players.find((entry: any) => entry.player.id === -1).inclusionWeek).toBe(28);
+
+    state.applyViewerFollowUpResponse({
+      initialPlayers: [player, realPlayer],
+      weekTrainingPlanned: {1: {}, 112: {}},
+      weekTraining: {107: {}},
+      weekPlayers: {107: [realPlayer]},
+      weekPlayersPlanned: saved.response.weekPlayers,
+      weekPlayersPlannedFromActual: {108: [realPlayer, player], 112: [realPlayer, player]}
+    }, saved.request);
+
+    expect(component.getViewerRealLeadingMask(-1)?.widthPercent).toBeCloseTo(27 / 112 * 100);
+    expect(component.isViewerRealWeekActive(-1, 27)).toBeFalse();
+    expect(component.isViewerRealWeekActive(-1, 28)).toBeTrue();
+    expect(component.isViewerRealWeekActive(-1, 82)).toBeTrue();
+    expect(component.isViewerRealWeekActive(realPlayer.id, 82)).toBeFalse();
+  });
 
   it('allows saving a custom roster before adding stages and clears it with the plan', fakeAsync(() => {
     const project = {name: 'Plan', teamId: 1} as Project;

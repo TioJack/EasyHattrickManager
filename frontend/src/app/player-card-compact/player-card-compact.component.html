@@ -19,16 +19,32 @@
           <span>{{ 'ehm.name' | translate | firstCapitalize }}</span>
           <input class="form-control form-control-sm" name="name" [(ngModel)]="draft.firstName" required pattern=".*\S.*" maxlength="160">
         </label>
-        <div class="player-editor-age mb-1">
-          <label>
-            <span>{{ 'ehm.years' | translate | firstCapitalize }}</span>
-            <input class="form-control form-control-sm" name="age" type="number" [(ngModel)]="draft.age" min="17" max="44" step="1" required pattern="[0-9]+">
-          </label>
-          <label>
-            <span>{{ 'ehm.days' | translate | firstCapitalize }}</span>
-            <input class="form-control form-control-sm" name="ageDays" type="number" [(ngModel)]="draft.ageDays" min="0" max="111" step="1" required pattern="[0-9]+">
-          </label>
-        </div>
+        <fieldset class="mb-1">
+          <legend class="col-form-label float-none py-0 fw-semibold">{{ 'ehm.age' | translate | firstCapitalize }}</legend>
+          <div class="player-editor-age">
+            <label>
+              <span>{{ 'ehm.years' | translate | firstCapitalize }}</span>
+              <input class="form-control form-control-sm" name="age" type="number" [(ngModel)]="draft.age" min="15" max="44" step="1" required pattern="[0-9]+">
+            </label>
+            <label>
+              <span>{{ 'ehm.days' | translate | firstCapitalize }}</span>
+              <input class="form-control form-control-sm" name="ageDays" type="number" [(ngModel)]="draft.ageDays" min="0" max="111" step="1" required pattern="[0-9]+">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="mb-1">
+          <legend class="col-form-label float-none py-0 fw-semibold">{{ 'ehm.arrival' | translate }}</legend>
+          <div class="player-editor-age">
+            <label>
+              <span>{{ 'ehm.years' | translate | firstCapitalize }}</span>
+              <input class="form-control form-control-sm" name="inclusionAge" type="number" [(ngModel)]="draft.inclusionAge" min="17" max="44" step="1" required pattern="[0-9]+">
+            </label>
+            <label>
+              <span>{{ 'ehm.days' | translate | firstCapitalize }}</span>
+              <input class="form-control form-control-sm" name="inclusionAgeDays" type="number" [(ngModel)]="draft.inclusionAgeDays" min="0" max="111" step="1" required pattern="[0-9]+">
+            </label>
+          </div>
+        </fieldset>
         <label class="player-editor-inline mb-1">
           <span>{{ 'ht.specialty' | translate }}</span>
           <select class="form-select form-select-sm" name="specialty" [(ngModel)]="draft.specialty">

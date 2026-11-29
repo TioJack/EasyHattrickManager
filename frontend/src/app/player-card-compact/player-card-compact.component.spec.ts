@@ -165,8 +165,33 @@ describe('Inline custom player editor', () => {
     expect(root.querySelector('[role="alert"]')).not.toBeNull();
   });
 
+  it('accepts a 15-year-old with an incorporation age of at least 17 and a valid day', async () => {
+    const fixture = await editor({age: 15, ageDays: 70});
+    const root: HTMLElement = fixture.nativeElement;
+    const setField = (name: string, value: string) => {
+      const input = root.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    const submit = () => root.querySelector('form')!.dispatchEvent(new Event('submit', {cancelable: true}));
+    setField('inclusionAge', '16');
+    submit();
+    expect(dataService.calculateCustomPlayer).not.toHaveBeenCalled();
+    setField('inclusionAge', '17');
+    setField('inclusionAgeDays', '112');
+    submit();
+    expect(dataService.calculateCustomPlayer).not.toHaveBeenCalled();
+    setField('inclusionAgeDays', '20');
+    submit();
+    expect(dataService.calculateCustomPlayer.calls.mostRecent().args[0]).toEqual(jasmine.objectContaining({
+      age: 15, ageDays: 70, inclusionAge: 17, inclusionAgeDays: 20
+    }));
+  });
+
   it('shows the edit pencil and a tinted card for a custom player', async () => {
-    const fixture = await editor();
+    const fixture = await editor({inclusionAge: 17, inclusionAgeDays: 34});
+    expect(fixture.nativeElement.querySelector('input[name="inclusionAgeDays"]').value).toBe('34');
     fixture.componentRef.setInput('editing', false);
     fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
@@ -174,5 +199,6 @@ describe('Inline custom player editor', () => {
     expect(root.querySelector('.custom-player-card')).not.toBeNull();
     expect(root.querySelector('.bi-pencil')).not.toBeNull();
     expect(root.textContent).toContain('Prospect');
+    expect(root.textContent).not.toContain('ehm.arrival');
   });
 });

@@ -41,6 +41,9 @@ import {SalaryPipe} from '../pipes/salary.pipe';
 import {NumberSeparatorPipe} from '../pipes/number-separator.pipe';
 import {UserConfigService} from '../services/user-config.service';
 import {Subscription} from 'rxjs';
+import {calculateSubskillHtms} from '../utils/htms';
+
+const HATTRICK_DAYS_PER_YEAR = 112;
 
 interface LineupPoint {
   x: number;
@@ -839,6 +842,11 @@ export class MainComponent implements OnInit, OnDestroy {
   }
 
   saveCustomPlayer(player: PlayerInfo): void {
+    const currentWeek = this.playService.getCurrentWeekInfo();
+    if (player.inclusionAge != null && !player.ageReference && currentWeek) {
+      const {season, week} = currentWeek;
+      player = {...player, ageReference: {season, week}};
+    }
     this.customPlayers = this.customPlayers.map(existing => existing.id === player.id ? player : existing);
     this.editingCustomPlayerIds.delete(player.id);
     this.refreshPlayers();
@@ -920,7 +928,7 @@ export class MainComponent implements OnInit, OnDestroy {
         this.lastSuccessfulTeamTrainingRequestKey = requestKey;
         this.inFlightTeamTrainingRequestKey = null;
         this.teamTrainingRequestSub = null;
-        this.applyTeamTrainingResponse(response);
+        this.applyTeamTrainingResponse(response, request.iniWeek);
         this.stopTeamTrainingProgressPolling(false);
         this.isTeamTrainingLoading = false;
       },
@@ -1297,7 +1305,7 @@ export class MainComponent implements OnInit, OnDestroy {
     this.inFlightTeamTrainingRequestKey = null;
     this.lastSuccessfulTeamTrainingRequestKey = this.buildTeamTrainingRequestKey(currentRequest);
     this.syncPlannerPlayerWindows(currentRequest.players ?? []);
-    this.applyTeamTrainingResponse(JSON.parse(JSON.stringify(persistedResponse)) as TeamTrainingResponse);
+    this.applyTeamTrainingResponse(JSON.parse(JSON.stringify(persistedResponse)) as TeamTrainingResponse, currentRequest.iniWeek);
     this.stopTeamTrainingProgressPolling(true);
     this.isTeamTrainingLoading = false;
     this.hasRestoredPersistedTeamTraining = true;
@@ -1329,9 +1337,9 @@ export class MainComponent implements OnInit, OnDestroy {
       : null;
   }
 
-  private applyTeamTrainingResponse(response: TeamTrainingResponse): void {
+  private applyTeamTrainingResponse(response: TeamTrainingResponse, iniWeek: WeekInfo): void {
     this.teamTrainingResponse = response;
-    this.plannerResultByPlayerId = this.buildPlannerResultMap(response);
+    this.plannerResultByPlayerId = this.buildPlannerResultMap(response, iniWeek);
     this.buildPlannerCaches(response);
     this.endWeekInfo = response.endWeek ?? null;
   }
@@ -1392,7 +1400,7 @@ export class MainComponent implements OnInit, OnDestroy {
     this.teamTrainingProgressPercent = Math.max(0, Math.min(100, Math.round(rawPercent)));
   }
 
-  private buildPlannerResultMap(response: TeamTrainingResponse): Record<number, PlayerInfo> {
+  private buildPlannerResultMap(response: TeamTrainingResponse, iniWeek: WeekInfo): Record<number, PlayerInfo> {
     const weekKeys = Object.keys(response.weekPlayers || {});
     if (weekKeys.length === 0) {
       this.latestResponseWeek = null;
@@ -1404,6 +1412,28 @@ export class MainComponent implements OnInit, OnDestroy {
     const map: Record<number, PlayerInfo> = {};
     for (const player of weekPlayers) {
       map[player.id] = player;
+    }
+    for (const player of this.customPlayers) {
+      const inclusionWeek = this.plannerPlayerWindowsByPlayerId[player.id]?.inclusionWeek ?? 1;
+      if (map[player.id] || inclusionWeek <= latestWeek) {
+        continue;
+      }
+      const elapsedDays = this.getDaysSinceAgeReference(player, iniWeek) + latestWeek * 7;
+      const ageInDays = player.age * HATTRICK_DAYS_PER_YEAR + player.ageDays + elapsedDays;
+      const result = {
+        ...player,
+        age: Math.floor(ageInDays / HATTRICK_DAYS_PER_YEAR),
+        ageDays: ageInDays % HATTRICK_DAYS_PER_YEAR
+      };
+      const htms = calculateSubskillHtms(result, {});
+      map[player.id] = {
+        ...result,
+        ...htms,
+        playerSubSkill: result.playerSubSkill && {
+          ...result.playerSubSkill,
+          ...calculateSubskillHtms(result, result.playerSubSkill)
+        }
+      };
     }
     return map;
   }
@@ -1710,7 +1740,10 @@ export class MainComponent implements OnInit, OnDestroy {
     trainingPlans: ProjectTrainingStage[] = this.trainingPlans,
     customPlayers: PlayerInfo[] = this.customPlayers
   ): TeamTrainingPlayer[] {
-    const customTrainingPlayers = customPlayers.map(player => ({player, inclusionWeek: 1}));
+    const customTrainingPlayers = customPlayers.map(player => ({
+      player,
+      inclusionWeek: this.getCustomPlayerInclusionWeek(player, currentWeek)
+    }));
     const team = this.selectedTeam;
     if (!team || !currentWeek) {
       return [...this.basePlayers.map(player => ({
@@ -1792,6 +1825,23 @@ export class MainComponent implements OnInit, OnDestroy {
     }, []).concat(customTrainingPlayers);
   }
 
+  private getCustomPlayerInclusionWeek(player: PlayerInfo, planStart: WeekInfo | null): number {
+    const currentAge = player.age * HATTRICK_DAYS_PER_YEAR + (player.ageDays ?? 0);
+    const inclusionAge = player.inclusionAge == null
+      ? Math.max(17 * HATTRICK_DAYS_PER_YEAR, currentAge)
+      : player.inclusionAge * HATTRICK_DAYS_PER_YEAR + (player.inclusionAgeDays ?? 0);
+    const elapsedDays = this.getDaysSinceAgeReference(player, planStart);
+    return Math.max(1, Math.ceil((inclusionAge - currentAge - elapsedDays) / 7) || 1);
+  }
+
+  private getDaysSinceAgeReference(player: PlayerInfo, planStart: WeekInfo | null): number {
+    const reference = player.ageReference;
+    if (!reference || !planStart) {
+      return 0;
+    }
+    return ((planStart.season - reference.season) * 16 + planStart.week - reference.week) * 7;
+  }
+
   private syncPlannerPlayerWindows(players: TeamTrainingPlayer[]): void {
     this.plannerPlayerWindowsByPlayerId = players.reduce<Record<number, {inclusionWeek: number; departureWeek: number | null}>>((acc, player) => {
       acc[player.player.id] = {
@@ -1809,7 +1859,7 @@ export class MainComponent implements OnInit, OnDestroy {
       return null;
     }
     return {
-      widthPercent: ((window.inclusionWeek - 1) / totalWeeks) * 100
+      widthPercent: Math.min(100, ((window.inclusionWeek - 1) / totalWeeks) * 100)
     };
   }
 
@@ -2000,6 +2050,14 @@ export class MainComponent implements OnInit, OnDestroy {
       this.mergeViewerPlayersByWeek(this.viewerRealPlayersByWeek, this.viewerProjectedPlayersByWeek),
       initialPlayerIds
     );
+    // Fictitious players have no recorded training history. Their availability comes from the saved plan.
+    for (const playerId of initialPlayerIds.filter(id => id < 0)) {
+      const plannedWindow = this.viewerPlannedPlayerWindowsByPlayerId[playerId]
+        ?? this.viewerRequestedPlayerWindowsByPlayerId[playerId];
+      if (plannedWindow) {
+        this.viewerRealPlayerWindowsByPlayerId[playerId] = plannedWindow;
+      }
+    }
     this.viewerPlayerRows = initialPlayers.map(initialPlayer => {
       const initialHtms = this.getPlayerHtmsValue(initialPlayer);
       const plannedSeries: Array<number | null> = [];
@@ -2172,7 +2230,7 @@ export class MainComponent implements OnInit, OnDestroy {
     payload.teams?.forEach(team => {
       team.weeklyData?.forEach(weekData => {
         weekData.players?.forEach(player => {
-          delete (player as Partial<PlayerInfo> & {changes?: Record<string, number>}).changes;
+          delete player.changes;
         });
       });
     });
@@ -2397,7 +2455,7 @@ export class MainComponent implements OnInit, OnDestroy {
       return null;
     }
     return {
-      widthPercent: ((window.inclusionWeek - 1) / this.viewerTotalWeeks) * 100
+      widthPercent: Math.min(100, ((window.inclusionWeek - 1) / this.viewerTotalWeeks) * 100)
     };
   }
 
@@ -2555,7 +2613,7 @@ export class MainComponent implements OnInit, OnDestroy {
       return null;
     }
     const requestedWindow = this.viewerRequestedPlayerWindowsByPlayerId[playerId];
-    if (requestedWindow && requestedWindow.inclusionWeek > 1) {
+    if (playerId >= 0 && requestedWindow && requestedWindow.inclusionWeek > 1) {
       if (week <= requestedWindow.inclusionWeek) {
         return this.viewerPlayerRows.find(row => row.initialPlayer.id === playerId)?.initialPlayer ?? null;
       }

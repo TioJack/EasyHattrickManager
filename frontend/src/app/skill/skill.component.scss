@@ -14,8 +14,8 @@
 
 .ht-bar .bar-level {
   position: absolute;
-  background-color: #59965d;
-  color: #f7f8f7;
+  background-color: var(--skill-bar-fill, #59965d);
+  color: var(--skill-bar-text, #f7f8f7);
   height: 100%;
   overflow: hidden;
   margin-top: 2px;
@@ -32,19 +32,9 @@
 }
 
 .arrow {
-  font-size: 1rem;
-  text-shadow: 1px 1px 1px black;
   position: absolute;
   right: 0;
   top: 43%;
   transform: translateY(-50%);
   z-index: 3;
-}
-
-.green {
-  color: green;
-}
-
-.red {
-  color: red;
 }

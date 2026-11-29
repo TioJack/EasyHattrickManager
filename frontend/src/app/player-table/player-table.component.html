@@ -52,14 +52,14 @@
           <td class="text-end">{{ player.tsi | numberSeparator }}</td>
           <ng-container *ngFor="let column of skillColumns">
             <td class="skill-cell" [class.group-start]="column.groupStart"
+                [class.weekly-increase]="!column.training && (player.changes?.[column.key] ?? 0) > 0"
+                [class.weekly-decrease]="!column.training && (player.changes?.[column.key] ?? 0) < 0"
                 [ngStyle]="getTrainingStyle(player, column, config.showTrainingInfo)"
                 [title]="(column.label | translate) + (config.showTrainingInfo && column.training && player.playerTraining && player.playerTraining[column.training] ? ' ' + player.playerTraining[column.training].toFixed(2) + '%' : '')">
-              <ng-container *ngIf="getSkillParts(player, column, config.showSubSkills || subskillEditor.editing) as parts">
+              <span *ngIf="getSkillParts(player, column, config.showSubSkills || subskillEditor.editing) as parts" class="weekly-value">
                 {{ parts[0] }}<span *ngIf="parts[1]" class="subskill"><app-subskill-input *ngIf="editableSkill(column) as skill" [player]="player" [skill]="skill"
                   [label]="column.label" [decimal]="parts[1]" [locked]="(skill === 'stamina' && player.staminaSkill >= 9) || (skill === 'form' && player.playerForm >= 8)"></app-subskill-input></span>
-              </ng-container>
-              <span *ngIf="player.changes?.[column.key] as change" class="skill-change" [class.text-success]="change > 0" [class.text-danger]="change < 0">
-                {{ change > 0 ? '+' : '−' }}
+                <ng-container *ngTemplateOutlet="weeklyChange; context: {$implicit: player.changes?.[column.key]}"></ng-container>
               </span>
             </td>
             <td *ngIf="column.key === 'loyalty'"><img *ngIf="player.motherClubBonus" class="status-icon" src="assets/status/motherClubBonus.png" [alt]="'ehm.mother-club-bonus' | translate"></td>
@@ -72,7 +72,14 @@
             {{ player.htms28 | numberSeparator }}
             <div *ngIf="(config.showSubSkills || subskillEditor.editing) && subskillEditor.getHtms(player) as subskills" class="subskill">{{ subskills.htms28 | numberSeparator }}</div>
           </td>
-          <td class="text-end">{{ player.salary | salary:config.currency }}</td>
+          <td class="text-end salary-cell"
+              [class.weekly-increase]="(player.changes?.['salary'] ?? 0) > 0"
+              [class.weekly-decrease]="(player.changes?.['salary'] ?? 0) < 0">
+            <span class="weekly-value">
+              {{ player.salary | salary:config.currency }}
+              <ng-container *ngTemplateOutlet="weeklyChange; context: {$implicit: player.changes?.['salary'], isSalary: true}"></ng-container>
+            </span>
+          </td>
           <td>
             <a [routerLink]="['/player', player.id]" target="_blank" [title]="'ehm.evolution' | translate" [attr.aria-label]="'ehm.evolution' | translate">
               <i class="bi bi-bar-chart" aria-hidden="true"></i>
@@ -85,4 +92,10 @@
       </tbody>
     </table>
   </div>
+  <ng-template #weeklyChange let-change let-isSalary="isSalary">
+    <ng-container *ngIf="change">
+      <app-skill-change-indicator class="weekly-change" [change]="change" aria-hidden="true"></app-skill-change-indicator>
+      <span class="visually-hidden">{{ change > 0 ? '+' : '' }}{{ isSalary ? (change | salary:config.currency) : change }}</span>
+    </ng-container>
+  </ng-template>
 </div>

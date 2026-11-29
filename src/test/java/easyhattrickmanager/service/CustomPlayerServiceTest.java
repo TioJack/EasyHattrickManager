@@ -37,6 +37,7 @@ class CustomPlayerServiceTest {
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new DataController(null, null, null, null, null, service, null)).build();
         String body = """
             {"id":-1,"firstName":"jugador A","age":19,"ageDays":35,"playerForm":7,"specialty":1,
+             "ageReference":{"season":90,"week":3},
              "staminaSkill":5,"keeperSkill":1,"defenderSkill":6,"playmakerSkill":7,"wingerSkill":8,
              "passingSkill":9,"scorerSkill":10,"setPiecesSkill":11,"tsi":1,"salary":1,"htms":1}
             """;
@@ -44,6 +45,8 @@ class CustomPlayerServiceTest {
         mvc.perform(post("/data/custom-player/calculate").contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON).content(body))
             .andExpect(status().isOk())
+            .andExpect(jsonPath("$.ageReference.season").value(90))
+            .andExpect(jsonPath("$.ageReference.week").value(3))
             .andExpect(jsonPath("$.tsi").value(expected.getTSI()))
             .andExpect(jsonPath("$.salary").value(expected.getSalary()))
             .andExpect(jsonPath("$.htms").value(expected.getHtms()))
@@ -107,6 +110,20 @@ class CustomPlayerServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.calculate(player));
         player.setAgeDays(0);
         player.setId(123);
+        assertThrows(IllegalArgumentException.class, () -> service.calculate(player));
+    }
+
+    @Test
+    void acceptsJuvenilesAndValidatesTheirIncorporationAge() {
+        PlayerInfo player = player().toBuilder().age(15).inclusionAge(17).inclusionAgeDays(111).build();
+        assertEquals(15, service.calculate(player).getAge());
+        player.setAge(14);
+        assertThrows(IllegalArgumentException.class, () -> service.calculate(player));
+        player.setAge(15);
+        player.setInclusionAge(16);
+        assertThrows(IllegalArgumentException.class, () -> service.calculate(player));
+        player.setInclusionAge(17);
+        player.setInclusionAgeDays(112);
         assertThrows(IllegalArgumentException.class, () -> service.calculate(player));
     }
 

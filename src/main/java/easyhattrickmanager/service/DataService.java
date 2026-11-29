@@ -54,7 +54,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -85,13 +86,13 @@ public class DataService {
     private final PlayerInfoMapper playerInfoMapper;
     private final LanguageInfoMapper languageInfoMapper;
     private final CountryDAO countryDAO;
-    @Value("${app.version}")
-    private String appVersion;
+    private final ObjectProvider<BuildProperties> buildProperties;
 
     public DataResponse getData(String username) {
         User user = userDAO.get(username);
+        BuildProperties build = buildProperties.getIfAvailable();
         return DataResponse.builder()
-            .version(appVersion)
+            .version(build == null ? "dev" : build.getVersion())
             .user(userInfoMapper.toInfo(user))
             .teams(getTeams(user.getId()))
             .userConfig(getUserConfig(user.getId()))

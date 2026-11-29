@@ -1,11 +1,13 @@
 package easyhattrickmanager.service.model.dataresponse;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import easyhattrickmanager.service.model.teamtraining.SeasonWeek;
 import java.time.ZonedDateTime;
 import lombok.Builder;
 import lombok.Data;
 
 @Data
-@Builder
+@Builder(toBuilder = true)
 public class PlayerInfo {
 
     int id;
@@ -21,6 +23,12 @@ public class PlayerInfo {
     Integer playerNumber;
     int age;
     int ageDays;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Integer inclusionAge;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Integer inclusionAgeDays;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    SeasonWeek ageReference;
     ZonedDateTime arrivalDate;
     //String ownerNotes;
     int TSI;

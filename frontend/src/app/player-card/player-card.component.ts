@@ -2,10 +2,11 @@ import {SubskillInputComponent} from '../subskill-input/subskill-input.component
 import {SubskillEditService} from '../services/subskill-edit.service';
 import {AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {PlayerInfo, PlayerTrainingInfo, TrainingInfo, UserConfig} from '../services/model/data-response';
-import {LowerCasePipe, NgIf, NgStyle} from '@angular/common';
+import {LowerCasePipe, NgIf, NgStyle, NgTemplateOutlet} from '@angular/common';
 import {UserConfigService} from '../services/user-config.service';
 import {SalaryPipe} from '../pipes/salary.pipe';
 import {SkillComponent} from '../skill/skill.component';
+import {SkillChangeIndicatorComponent} from '../skill/skill-change-indicator.component';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {FirstLetterPipe} from '../pipes/first-letter.pipe';
 import {SpecialtyComponent} from '../specialty/specialty.component';
@@ -19,7 +20,7 @@ import {Subscription} from 'rxjs';
 @Component({
   selector: 'app-player-card',
   standalone: true,
-  imports: [SubskillInputComponent, NgIf, SalaryPipe, SkillComponent, TranslatePipe, FirstLetterPipe, SpecialtyComponent, LowerCasePipe, FirstCapitalizePipe, NumberSeparatorPipe, NgStyle, RouterLink],
+  imports: [SubskillInputComponent, NgIf, SalaryPipe, SkillComponent, TranslatePipe, FirstLetterPipe, SpecialtyComponent, LowerCasePipe, FirstCapitalizePipe, NumberSeparatorPipe, NgStyle, RouterLink, NgTemplateOutlet, SkillChangeIndicatorComponent],
   templateUrl: './player-card.component.html',
   styleUrls: ['./player-card.component.scss']
 })
@@ -62,6 +63,19 @@ export class PlayerCardComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.rafId != null) {
       cancelAnimationFrame(this.rafId);
     }
+  }
+
+  getConditionBarClass(level: number): string {
+    if (level < 3) {
+      return 'condition-bar-red';
+    }
+    if (level < 5) {
+      return 'condition-bar-orange';
+    }
+    if (level < 7) {
+      return 'condition-bar-yellow';
+    }
+    return '';
   }
 
   getTraining(property: keyof PlayerTrainingInfo): string {

@@ -1,4 +1,5 @@
 import type {BestFormationCriteria, MatchDetail, TeamTrainingResponse} from './team-training';
+import type {SeasonWeek} from '../../player/model/week-info';
 
 export interface DataResponse {
   version: string;
@@ -82,6 +83,9 @@ export interface PlayerInfo {
   playerNumber?: number;
   age: number;
   ageDays: number;
+  inclusionAge?: number;
+  inclusionAgeDays?: number;
+  ageReference?: SeasonWeek;
   tsi: number;
   arrivalDate: string;
   playerForm: number;
@@ -108,7 +112,7 @@ export interface PlayerInfo {
   playerSubSkill?: PlayerSubSkillInfo;
   playerFormInfo?: PlayerFormInfo;
   playerExpInfo?: PlayerExpInfo;
-  changes: Record<string, number>;
+  changes?: Record<string, number>;
 }
 
 export interface PlayerTrainingInfo {

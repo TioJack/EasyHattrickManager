@@ -39,13 +39,15 @@
     </button>
   </h6>
   <div class="player-list-filter-container">
+    @let currentWeekPlayerIds = currentWeekPlayerIds$ | async;
     <div *ngFor="let player of players; let i = index; trackBy: trackByPlayerId" class="form-check text-nowrap"
          [class.bg-light]="i % 2 === 0"
          [class.bg-gray-dark]="i % 2 !== 0">
       <input class="form-check-input" type="checkbox" [id]="'player-' + player.id" [value]="player.id"
              [checked]="isPlayerSelected(player.id)"
              (change)="onPlayerChange(player, $event)">
-      <label class="form-check-label" [for]="'player-' + player.id">
+      <label class="form-check-label" [for]="'player-' + player.id"
+             [class.inactive-player]="currentWeekPlayerIds !== null && !currentWeekPlayerIds.has(player.id)">
         {{ player.firstName }}
         <ng-content *ngIf="player.nickName">'{{ player.nickName }}'</ng-content>
         {{ player.lastName }}

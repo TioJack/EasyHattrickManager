@@ -8,6 +8,7 @@ import easyhattrickmanager.service.model.dataresponse.TeamExtendedInfo;
 import easyhattrickmanager.service.model.dataresponse.TrainerInfo;
 import easyhattrickmanager.service.model.dataresponse.TrainingInfo;
 import easyhattrickmanager.service.model.dataresponse.WeeklyInfo;
+import easyhattrickmanager.service.model.teamtraining.SeasonWeek;
 import easyhattrickmanager.service.model.teamtraining.StagePlayerParticipation;
 import easyhattrickmanager.service.model.teamtraining.TeamTrainingPlayer;
 import easyhattrickmanager.service.model.teamtraining.TeamTrainingRequest;
@@ -297,7 +298,8 @@ public class TeamTrainingFollowUpService {
         if (completedWeeks >= totalWeeks || startIndex < 0 || startIndex + completedWeeks >= weeklyData.size()) {
             return Map.of();
         }
-        final TeamTrainingRequest requestFromActual = this.buildRequestFromActual(followUpRequest.getTeamTrainingRequest(), weeklyData, startIndex, completedWeeks);
+        final TeamTrainingRequest requestFromActual = this.buildRequestFromActual(followUpRequest.getTeamTrainingRequest(),
+            weeklyData, startIndex, completedWeeks, plannedWeekPlayers.getOrDefault(completedWeeks, List.of()));
         if (requestFromActual == null) {
             return Map.of();
         }
@@ -440,7 +442,8 @@ public class TeamTrainingFollowUpService {
         };
     }
 
-    private TeamTrainingRequest buildRequestFromActual(final TeamTrainingRequest originalRequest, final List<WeeklyInfo> weeklyData, final int startIndex, final int completedWeeks) {
+    private TeamTrainingRequest buildRequestFromActual(final TeamTrainingRequest originalRequest, final List<WeeklyInfo> weeklyData,
+        final int startIndex, final int completedWeeks, final List<PlayerInfo> plannedPlayers) {
         if (originalRequest == null || originalRequest.getStages() == null || originalRequest.getStages().isEmpty()) {
             return null;
         }
@@ -453,6 +456,8 @@ public class TeamTrainingFollowUpService {
         for (PlayerInfo player : actualWeekData.getPlayers() != null ? actualWeekData.getPlayers() : List.<PlayerInfo>of()) {
             actualPlayersById.put(player.getId(), player);
         }
+        final Map<Integer, PlayerInfo> plannedPlayersById = new LinkedHashMap<>();
+        plannedPlayers.forEach(player -> plannedPlayersById.put(player.getId(), player));
         final List<TeamTrainingPlayer> players = new ArrayList<>();
         for (TeamTrainingPlayer originalPlayer : originalRequest.getPlayers() != null ? originalRequest.getPlayers() : List.<TeamTrainingPlayer>of()) {
             if (originalPlayer.getPlayer() == null) {
@@ -465,8 +470,19 @@ public class TeamTrainingFollowUpService {
             if (adjustedDepartureWeek != null && adjustedDepartureWeek <= 0) {
                 continue;
             }
+            final PlayerInfo initialPlayer = originalPlayer.getPlayer();
+            PlayerInfo fallbackPlayer = initialPlayer;
+            if (CustomPlayerService.hasInclusionSchedule(initialPlayer)) {
+                fallbackPlayer = plannedPlayersById.getOrDefault(initialPlayer.getId(), initialPlayer);
+                if (fallbackPlayer == initialPlayer && initialPlayer.getAgeReference() == null) {
+                    final WeekInfo initialWeek = originalRequest.getIniWeek();
+                    fallbackPlayer = initialPlayer.toBuilder()
+                        .ageReference(new SeasonWeek(initialWeek.getSeason(), initialWeek.getWeek()))
+                        .build();
+                }
+            }
             players.add(TeamTrainingPlayer.builder()
-                .player(actualPlayersById.getOrDefault(originalPlayer.getPlayer().getId(), originalPlayer.getPlayer()))
+                .player(actualPlayersById.getOrDefault(initialPlayer.getId(), fallbackPlayer))
                 .inclusionWeek(adjustedInclusionWeek)
                 .departureWeek(adjustedDepartureWeek)
                 .build());

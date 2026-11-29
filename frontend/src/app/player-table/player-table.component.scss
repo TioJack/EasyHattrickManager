@@ -15,6 +15,7 @@
 }
 
 .player-table {
+  --player-table-base-bg: var(--bs-table-bg);
   width: 100%;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -22,6 +23,12 @@
 
   th, td {
     padding: 0.5rem;
+  }
+
+  .skill-cell,
+  .salary-cell {
+    // Leave space for the arrow even on weeks with no change.
+    padding-inline: 1.125rem 0.25rem;
   }
 
   thead th {
@@ -35,6 +42,14 @@
 
   tbody tr:nth-child(even) {
     --bs-table-bg: #f3f6f3;
+  }
+
+  td.weekly-increase {
+    background-color: color-mix(in srgb, var(--bs-success) 9%, var(--player-table-base-bg));
+  }
+
+  td.weekly-decrease {
+    background-color: color-mix(in srgb, var(--bs-danger) 9%, var(--player-table-base-bg));
   }
 
   .player-name-cell {
@@ -72,16 +87,17 @@
   margin-right: 0.25rem;
 }
 
-.skill-cell {
+.weekly-value {
+  display: inline-block;
   position: relative;
 }
 
-.skill-change {
+.weekly-change {
   position: absolute;
-  top: 0.1rem;
-  right: 0.1rem;
-  font-size: 0.65rem;
-  font-weight: 700;
+  inset-block-start: 50%;
+  inset-inline-end: calc(100% + 0.125rem);
+  line-height: 1;
+  transform: translateY(-50%);
 }
 
 .subskill {

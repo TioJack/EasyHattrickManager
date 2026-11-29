@@ -1,6 +1,6 @@
 import {SubskillInputComponent} from '../subskill-input/subskill-input.component';
 import {EditableSubskill, SubskillEditService} from '../services/subskill-edit.service';
-import {AsyncPipe, NgForOf, NgIf, NgStyle} from '@angular/common';
+import {AsyncPipe, NgForOf, NgIf, NgStyle, NgTemplateOutlet} from '@angular/common';
 import {Component, Input} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -12,6 +12,7 @@ import {TruncateDecimalsPipe} from '../pipes/truncate-decimals.pipe';
 import {PlayerInfo, PlayerSubSkillInfo, PlayerTrainingInfo, TrainingInfo} from '../services/model/data-response';
 import {UserConfigService} from '../services/user-config.service';
 import {trainingTypeColor} from '../constants/global.constant';
+import {SkillChangeIndicatorComponent} from '../skill/skill-change-indicator.component';
 
 interface SkillColumn {
   key: 'leadership' | 'experience' | 'playerForm' | 'loyalty' | 'staminaSkill' | 'keeperSkill' |
@@ -25,8 +26,8 @@ interface SkillColumn {
 @Component({
   selector: 'app-player-table',
   standalone: true,
-  imports: [SubskillInputComponent, AsyncPipe, NgForOf, NgIf, NgStyle, RouterLink, TranslatePipe, FirstCapitalizePipe,
-    FirstLetterPipe, NumberSeparatorPipe, SalaryPipe],
+  imports: [SubskillInputComponent, AsyncPipe, NgForOf, NgIf, NgStyle, NgTemplateOutlet, RouterLink, TranslatePipe, FirstCapitalizePipe,
+    FirstLetterPipe, NumberSeparatorPipe, SalaryPipe, SkillChangeIndicatorComponent],
   templateUrl: './player-table.component.html',
   styleUrls: ['./player-table.component.scss']
 })

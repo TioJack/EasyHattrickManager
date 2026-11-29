@@ -11,15 +11,18 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CustomPlayerService {
 
+    static final int DAYS_PER_YEAR = 112;
+
     private final WageService wageService;
     private final TSIFormService tsiFormService;
 
     public PlayerInfo calculate(PlayerInfo player) {
-        if (player.getId() >= 0 || player.getAge() < 17 || player.getAge() > 100
-            || player.getAgeDays() < 0 || player.getAgeDays() > 111
+        if (player.getId() >= 0 || player.getAge() < 15 || player.getAge() > 100
+            || player.getAgeDays() < 0 || player.getAgeDays() >= DAYS_PER_YEAR
             || player.getPlayerForm() < 0 || player.getPlayerForm() > 8) {
             throw new IllegalArgumentException("Invalid custom player age, form or identifier");
         }
+        inclusionAgeInDays(player);
         PlayerSubSkillInfo sub = player.getPlayerSubSkill();
         if (sub == null) {
             sub = PlayerSubSkillInfo.builder().build();
@@ -48,6 +51,23 @@ public class CustomPlayerService {
         player.setSalary((int) wageService.calculateWage(player.getAge(), player.isAbroad(), player.getSpecialty(),
             keeper, defender, playmaker, winger, passing, scorer, setPieces));
         return player;
+    }
+
+    static boolean hasInclusionSchedule(PlayerInfo player) {
+        return player != null && player.getId() < 0
+            && (player.getAge() < 17 || player.getInclusionAge() != null || player.getInclusionAgeDays() != null);
+    }
+
+    static int inclusionAgeInDays(PlayerInfo player) {
+        Integer age = player.getInclusionAge();
+        Integer days = player.getInclusionAgeDays();
+        if (age == null && days == null) {
+            return Math.max(17 * DAYS_PER_YEAR, player.getAge() * DAYS_PER_YEAR + player.getAgeDays());
+        }
+        if (age == null || days == null || age < 17 || age > 100 || days < 0 || days >= DAYS_PER_YEAR) {
+            throw new IllegalArgumentException("Invalid custom player inclusion age");
+        }
+        return age * DAYS_PER_YEAR + days;
     }
 
     private double skill(int level, double subSkill, double max) {

@@ -1,6 +1,3 @@
-app:
-  version: 46
-
 server:
   port: 1998
   compression:

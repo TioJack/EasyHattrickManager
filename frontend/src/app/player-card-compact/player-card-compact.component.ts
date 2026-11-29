@@ -68,6 +68,8 @@ export class PlayerCardCompactComponent implements OnInit, OnChanges {
       return;
     }
     this.draft = structuredClone(this.player);
+    this.draft.inclusionAge ??= Math.max(17, this.draft.age);
+    this.draft.inclusionAgeDays ??= this.draft.age < 17 ? 0 : this.draft.ageDays;
     this.draft.firstName = this.getPlayerFullName(this.player);
     this.draft.lastName = '';
     this.draft.nickName = '';

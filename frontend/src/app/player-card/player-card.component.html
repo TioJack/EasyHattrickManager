@@ -69,7 +69,7 @@
           <td class="text-start text-nowrap align-middle" colspan="2">{{ player.age }}{{ 'ehm.years' | translate | firstLetter }} {{ player.ageDays }}{{ 'ehm.days' | translate | firstLetter }}</td>
           <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-keeper' | translate) + (getTraining('keeper') ? ' ' + getTraining('keeper') : '')" [ngStyle]="getBackgroundColor('keeper')">{{ 'ht.skill-keeper' | translate }}</td>
           <td [title]="getTraining('keeper')" [ngStyle]="getBackgroundColor('keeper')">
-            <app-skill [skill]="player.keeperSkill" [max]="20" [change]="player.changes['keeperSkill']"></app-skill>
+            <app-skill [skill]="player.keeperSkill" [max]="20" [change]="player.changes?.['keeperSkill']"></app-skill>
           </td>
           <td class="text-end" style="width: 3%;" [title]="getTraining('keeper')" [ngStyle]="getBackgroundColor('keeper')">
             <ng-container *ngIf="getSubskillParts(player.keeperSkill, player.playerSubSkill?.keeper) as parts">
@@ -84,7 +84,7 @@
           <td class="text-start text-nowrap align-middle" colspan="2">{{ player.tsi | numberSeparator }}</td>
           <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-defender' | translate) + (getTraining('defender') ? ' ' + getTraining('defender') : '')" [ngStyle]="getBackgroundColor('defender')">{{ 'ht.skill-defender' | translate }}</td>
           <td [title]="getTraining('defender')" [ngStyle]="getBackgroundColor('defender')">
-            <app-skill [skill]="player.defenderSkill" [max]="20" [change]="player.changes['defenderSkill']"></app-skill>
+            <app-skill [skill]="player.defenderSkill" [max]="20" [change]="player.changes?.['defenderSkill']"></app-skill>
           </td>
           <td class="text-end" [title]="getTraining('defender')" [ngStyle]="getBackgroundColor('defender')">
             <ng-container *ngIf="getSubskillParts(player.defenderSkill, player.playerSubSkill?.defender) as parts">
@@ -97,7 +97,7 @@
           <td class="text-start text-nowrap align-middle" colspan="2">{{ player.salary | salary:userConfig.currency }}</td>
           <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-playmaker' | translate) + (getTraining('playmaker') ? ' ' + getTraining('playmaker') : '')" [ngStyle]="getBackgroundColor('playmaker')">{{ 'ht.skill-playmaker' | translate }}</td>
           <td [title]="getTraining('playmaker')" [ngStyle]="getBackgroundColor('playmaker')">
-            <app-skill [skill]="player.playmakerSkill" [max]="20" [change]="player.changes['playmakerSkill']"></app-skill>
+            <app-skill [skill]="player.playmakerSkill" [max]="20" [change]="player.changes?.['playmakerSkill']"></app-skill>
           </td>
           <td class="text-end" [title]="getTraining('playmaker')" [ngStyle]="getBackgroundColor('playmaker')">
             <ng-container *ngIf="getSubskillParts(player.playmakerSkill, player.playerSubSkill?.playmaker) as parts">
@@ -112,7 +112,7 @@
           </td>
           <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-winger' | translate) + (getTraining('winger') ? ' ' + getTraining('winger') : '')" [ngStyle]="getBackgroundColor('winger')">{{ 'ht.skill-winger' | translate }}</td>
           <td [title]="getTraining('winger')" [ngStyle]="getBackgroundColor('winger')">
-            <app-skill [skill]="player.wingerSkill" [max]="20" [change]="player.changes['wingerSkill']"></app-skill>
+            <app-skill [skill]="player.wingerSkill" [max]="20" [change]="player.changes?.['wingerSkill']"></app-skill>
           </td>
           <td class="text-end" [title]="getTraining('winger')" [ngStyle]="getBackgroundColor('winger')">
             <ng-container *ngIf="getSubskillParts(player.wingerSkill, player.playerSubSkill?.winger) as parts">
@@ -122,17 +122,18 @@
         </tr>
         <tr>
           <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ht.skill-form' | translate">{{ 'ht.skill-form' | translate }}</td>
-          <td class="text-start text-nowrap align-middle">
-            <app-skill [skill]="player.playerForm" [max]="8"></app-skill>
-          </td>
-          <td class="text-start text-nowrap align-middle" [attr.title]="getExpectedFormTooltip()">
-            <ng-container *ngIf="getDecimalParts(((userConfig?.showSubSkills || subskillEditor.editing) ? getFormWithSublevel() : player.playerForm), 2) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green"><app-subskill-input [player]="player" skill="form" label="ht.skill-form" [locked]="player.playerForm >= 8" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
+          <td class="text-start text-nowrap align-middle" colspan="2">
+            <span class="d-inline-flex align-items-baseline">
+              <app-skill [skill]="player.playerForm" [max]="8" [class]="getConditionBarClass(player.playerForm)"></app-skill>
+              <ng-container *ngIf="getDecimalParts(((userConfig?.showSubSkills || subskillEditor.editing) ? getFormWithSublevel() : player.playerForm), 2) as parts">
+                <ng-container *ngTemplateOutlet="weeklyChange; context: {$implicit: player.changes?.['playerForm']}"></ng-container>
+                <span [attr.title]="getExpectedFormTooltip()">{{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green"><app-subskill-input [player]="player" skill="form" label="ht.skill-form" [locked]="player.playerForm >= 8" [decimal]="parts.decimal"></app-subskill-input></span></span>
+              </ng-container>
+            </span>
           </td>
           <td class="text-end pe-1 hidden-text" [attr.title]="('ht.skill-passer' | translate) + (getTraining('passing') ? ' ' + getTraining('passing') : '')" [ngStyle]="getBackgroundColor('passing')">{{ 'ht.skill-passer' | translate }}</td>
           <td [title]="getTraining('passing')" [ngStyle]="getBackgroundColor('passing')">
-            <app-skill [skill]="player.passingSkill" [max]="20" [change]="player.changes['passingSkill']"></app-skill>
+            <app-skill [skill]="player.passingSkill" [max]="20" [change]="player.changes?.['passingSkill']"></app-skill>
           </td>
           <td class="text-end" [title]="getTraining('passing')" [ngStyle]="getBackgroundColor('passing')">
             <ng-container *ngIf="getSubskillParts(player.passingSkill, player.playerSubSkill?.passing) as parts">
@@ -142,17 +143,18 @@
         </tr>
         <tr>
           <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ht.skill-stamina' | translate">{{ 'ht.skill-stamina' | translate }}</td>
-          <td class="text-start text-nowrap align-middle">
-            <app-skill [skill]="player.staminaSkill" [max]="9"></app-skill>
-          </td>
-          <td class="text-start text-nowrap align-middle">
-            <ng-container *ngIf="getSubskillParts(player.staminaSkill, player.playerSubSkill?.stamina) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green"><app-subskill-input [player]="player" skill="stamina" label="ht.skill-stamina" [locked]="player.staminaSkill >= 9" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
+          <td class="text-start text-nowrap align-middle" colspan="2">
+            <span class="d-inline-flex align-items-baseline">
+              <app-skill [skill]="player.staminaSkill" [max]="9" [class]="getConditionBarClass(player.staminaSkill)"></app-skill>
+              <ng-container *ngIf="getSubskillParts(player.staminaSkill, player.playerSubSkill?.stamina) as parts">
+                <ng-container *ngTemplateOutlet="weeklyChange; context: {$implicit: player.changes?.['staminaSkill']}"></ng-container>
+                <span>{{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green"><app-subskill-input [player]="player" skill="stamina" label="ht.skill-stamina" [locked]="player.staminaSkill >= 9" [decimal]="parts.decimal"></app-subskill-input></span></span>
+              </ng-container>
+            </span>
           </td>
           <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-scorer' | translate) + (getTraining('scorer') ? ' ' + getTraining('scorer') : '')" [ngStyle]="getBackgroundColor('scorer')">{{ 'ht.skill-scorer' | translate }}</td>
           <td [title]="getTraining('scorer')" [ngStyle]="getBackgroundColor('scorer')">
-            <app-skill [skill]="player.scorerSkill" [max]="20" [change]="player.changes['scorerSkill']"></app-skill>
+            <app-skill [skill]="player.scorerSkill" [max]="20" [change]="player.changes?.['scorerSkill']"></app-skill>
           </td>
           <td class="text-end" [title]="getTraining('scorer')" [ngStyle]="getBackgroundColor('scorer')">
             <ng-container *ngIf="getSubskillParts(player.scorerSkill, player.playerSubSkill?.scorer) as parts">
@@ -178,7 +180,7 @@
           </td>
           <td class="text-end pe-1 text-nowrap align-top hidden-text" [attr.title]="('ht.skill-kicker' | translate) + (getTraining('setPieces') ? ' ' + getTraining('setPieces') : '')" [ngStyle]="getBackgroundColor('setPieces')">{{ 'ht.skill-kicker' | translate }}</td>
           <td class="align-top" [title]="getTraining('setPieces')" [ngStyle]="getBackgroundColor('setPieces')">
-            <app-skill [skill]="player.setPiecesSkill" [max]="20" [change]="player.changes['setPiecesSkill']"></app-skill>
+            <app-skill [skill]="player.setPiecesSkill" [max]="20" [change]="player.changes?.['setPiecesSkill']"></app-skill>
           </td>
           <td class="text-end align-top" [title]="getTraining('setPieces')" [ngStyle]="getBackgroundColor('setPieces')">
             <ng-container *ngIf="getSubskillParts(player.setPiecesSkill, player.playerSubSkill?.setPieces) as parts">
@@ -189,4 +191,10 @@
       </table>
     </div>
   </div>
+  <ng-template #weeklyChange let-change>
+    <span class="weekly-change text-end">
+      <app-skill-change-indicator *ngIf="change" [change]="change" aria-hidden="true"></app-skill-change-indicator>
+      <span *ngIf="change" class="visually-hidden">{{ change > 0 ? '+' : '' }}{{ change }} </span>
+    </span>
+  </ng-template>
 </div>

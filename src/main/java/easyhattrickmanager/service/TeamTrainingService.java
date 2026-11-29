@@ -13,6 +13,7 @@ import easyhattrickmanager.service.model.teamtraining.BestFormationCriteria;
 import easyhattrickmanager.service.model.teamtraining.Formation;
 import easyhattrickmanager.service.model.teamtraining.FormationRating;
 import easyhattrickmanager.service.model.teamtraining.MatchDetail;
+import easyhattrickmanager.service.model.teamtraining.SeasonWeek;
 import easyhattrickmanager.service.model.teamtraining.SideMatch;
 import easyhattrickmanager.service.model.teamtraining.StagePlayerParticipation;
 import easyhattrickmanager.service.model.teamtraining.Tactic;
@@ -137,7 +138,8 @@ public class TeamTrainingService {
             log.debug("teamTraining prefix reuse miss");
         }
         final Map<Long, Integer> participationByStageAndPlayer = this.indexParticipations(teamTrainingRequest.getParticipations());
-        final Map<Integer, List<PlayerInfo>> playersByInclusionWeek = this.indexPlayersByInclusionWeek(teamTrainingRequest.getPlayers());
+        final Map<Integer, List<PlayerInfo>> playersByInclusionWeek = this.indexPlayersByInclusionWeek(
+            teamTrainingRequest.getPlayers(), teamTrainingRequest.getIniWeek());
         final Map<Integer, Integer> departureWeekByPlayerId = this.indexDepartureWeekByPlayerId(teamTrainingRequest.getPlayers());
         final Map<Integer, Map<Skill, Double>> coefficientsByStageId = stages.stream()
             .collect(Collectors.toMap(TrainingStage::getId, stage -> this.indexSkillCoefficients(stage.getTraining().getSkillCoefficients())));
@@ -286,6 +288,8 @@ public class TeamTrainingService {
         final List<TrainingStage> normalizedStages = this.normalizeStages(request.getStages());
         final Map<Integer, Integer> normalizedStageIdByOriginal = this.buildNormalizedStageIds(request.getStages());
         final List<TeamTrainingPlayer> normalizedPlayers = this.normalizePlayers(request.getPlayers());
+        final boolean hasInclusionSchedule = normalizedPlayers.stream()
+            .anyMatch(player -> CustomPlayerService.hasInclusionSchedule(player.getPlayer()));
         final List<StagePlayerParticipation> normalizedParticipations = this.normalizeParticipations(request.getParticipations(), normalizedStageIdByOriginal);
         final TeamTrainingRequest normalizedRequest = TeamTrainingRequest.builder()
             .iniWeek(iniWeek == null
@@ -293,7 +297,7 @@ public class TeamTrainingService {
                 : WeekInfo.builder()
                     .season(iniWeek.getSeason())
                     .week(iniWeek.getWeek())
-                    .date(null)
+                    .date(hasInclusionSchedule ? iniWeek.getDate() : null)
                     .build())
             .players(normalizedPlayers)
             .stages(normalizedStages)
@@ -607,12 +611,37 @@ public class TeamTrainingService {
         return new ArrayList<>(Arrays.asList(players));
     }
 
-    private Map<Integer, List<PlayerInfo>> indexPlayersByInclusionWeek(final List<TeamTrainingPlayer> players) {
+    private Map<Integer, List<PlayerInfo>> indexPlayersByInclusionWeek(final List<TeamTrainingPlayer> players, final WeekInfo iniWeek) {
         final Map<Integer, List<PlayerInfo>> index = new HashMap<>();
-        players.forEach(teamTrainingPlayer -> index
-            .computeIfAbsent(teamTrainingPlayer.getInclusionWeek(), week -> new ArrayList<>())
-            .add(teamTrainingPlayer.getPlayer()));
+        for (TeamTrainingPlayer trainingPlayer : players) {
+            int inclusionWeek = trainingPlayer.getInclusionWeek();
+            PlayerInfo player = trainingPlayer.getPlayer();
+            if (CustomPlayerService.hasInclusionSchedule(player)) {
+                final int daysPerYear = CustomPlayerService.DAYS_PER_YEAR;
+                final int referenceAge = player.getAge() * daysPerYear + player.getAgeDays();
+                final long elapsedDays = this.getDaysSinceAgeReference(player, iniWeek);
+                final long daysUntilArrival = CustomPlayerService.inclusionAgeInDays(player) - referenceAge - elapsedDays;
+                inclusionWeek = Math.max(Math.max(1, inclusionWeek), (int) Math.ceil(daysUntilArrival / 7.0));
+
+                // The simulator adds a week of age when applying training. Seed it at the preceding update.
+                final long ageBeforeTraining = referenceAge + elapsedDays + 7L * (inclusionWeek - 1);
+                player = player.toBuilder()
+                    .age((int) Math.floorDiv(ageBeforeTraining, daysPerYear))
+                    .ageDays(Math.floorMod(ageBeforeTraining, daysPerYear))
+                    .arrivalDate(iniWeek.getDate().plusDays(daysUntilArrival))
+                    .build();
+            }
+            index.computeIfAbsent(inclusionWeek, week -> new ArrayList<>()).add(player);
+        }
         return index;
+    }
+
+    private long getDaysSinceAgeReference(PlayerInfo player, WeekInfo iniWeek) {
+        final SeasonWeek reference = player.getAgeReference();
+        if (reference != null) {
+            return ((iniWeek.getSeason() - reference.season()) * 16L + iniWeek.getWeek() - reference.week()) * 7;
+        }
+        return 0;
     }
 
     private Map<Integer, Integer> indexDepartureWeekByPlayerId(final List<TeamTrainingPlayer> players) {
