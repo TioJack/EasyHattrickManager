@@ -1,8 +1,8 @@
 import {SubskillInputComponent} from '../subskill-input/subskill-input.component';
 import {SubskillEditService} from '../services/subskill-edit.service';
-import {AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {PlayerInfo, PlayerTrainingInfo, TrainingInfo, UserConfig} from '../services/model/data-response';
-import {LowerCasePipe, NgIf, NgStyle, NgTemplateOutlet} from '@angular/common';
+import { LowerCasePipe, NgStyle, NgTemplateOutlet } from '@angular/common';
 import {UserConfigService} from '../services/user-config.service';
 import {SalaryPipe} from '../pipes/salary.pipe';
 import {SkillComponent} from '../skill/skill.component';
@@ -20,8 +20,9 @@ import {Subscription} from 'rxjs';
 @Component({
   selector: 'app-player-card',
   standalone: true,
-  imports: [SubskillInputComponent, NgIf, SalaryPipe, SkillComponent, TranslatePipe, FirstLetterPipe, SpecialtyComponent, LowerCasePipe, FirstCapitalizePipe, NumberSeparatorPipe, NgStyle, RouterLink, NgTemplateOutlet, SkillChangeIndicatorComponent],
+  imports: [SubskillInputComponent, SalaryPipe, SkillComponent, TranslatePipe, FirstLetterPipe, SpecialtyComponent, LowerCasePipe, FirstCapitalizePipe, NumberSeparatorPipe, NgStyle, RouterLink, NgTemplateOutlet, SkillChangeIndicatorComponent],
   templateUrl: './player-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./player-card.component.scss']
 })
 export class PlayerCardComponent implements OnInit, AfterViewInit, OnDestroy {

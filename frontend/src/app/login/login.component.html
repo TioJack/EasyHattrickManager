@@ -16,7 +16,7 @@
                 class="form-control"
                 [(ngModel)]="username"
                 required
-              />
+                />
             </div>
             <div class="form-group mb-3">
               <label for="password">{{ 'ehm.password' | translate | firstCapitalize }}:</label>
@@ -27,7 +27,7 @@
                 class="form-control"
                 [(ngModel)]="password"
                 required
-              />
+                />
             </div>
             <div class="alert alert-warning text-center mb-3" role="alert">
               <i class="bi bi-exclamation-circle me-2"></i>
@@ -65,9 +65,11 @@
             </div>
           </div>
         </div>
-        <div *ngIf="error" class="card-footer text-danger text-center">
-          {{ 'ehm.error-log-in' | translate | firstCapitalize }}
-        </div>
+        @if (error) {
+          <div class="card-footer text-danger text-center">
+            {{ 'ehm.error-log-in' | translate | firstCapitalize }}
+          </div>
+        }
       </div>
     </div>
   </div>

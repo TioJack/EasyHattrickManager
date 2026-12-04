@@ -1,4 +1,4 @@
-import {Component, Input, OnDestroy, OnInit} from '@angular/core';
+import {Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {PlayService, ViewMode} from '../services/play.service';
 import {
   DataResponse,
@@ -12,7 +12,7 @@ import {
   TrainingInfo,
   UserConfig
 } from '../services/model/data-response';
-import {AsyncPipe, DatePipe, DecimalPipe, LowerCasePipe, NgForOf, NgIf} from '@angular/common';
+import { AsyncPipe, DatePipe, DecimalPipe, LowerCasePipe } from '@angular/common';
 import {PlayerCardComponent} from '../player-card/player-card.component';
 import {PlayerTableComponent} from '../player-table/player-table.component';
 import {StaffComponent} from '../staff/staff.component';
@@ -136,8 +136,6 @@ interface PlannerRequestState {
   selector: 'app-main',
   standalone: true,
   imports: [
-    NgForOf,
-    NgIf,
     AsyncPipe,
     DatePipe,
     DecimalPipe,
@@ -153,8 +151,9 @@ interface PlannerRequestState {
     FormsModule,
     SalaryPipe,
     NumberSeparatorPipe
-  ],
+],
   templateUrl: './main.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./main.component.scss']
 })
 export class MainComponent implements OnInit, OnDestroy {
@@ -1679,10 +1678,6 @@ export class MainComponent implements OnInit, OnDestroy {
 
   trackByViewerPlayerRow(_index: number, row: ViewerPlayerRow): number {
     return row.initialPlayer.id;
-  }
-
-  trackByStageIndex(index: number): number {
-    return index;
   }
 
   getTrainingTypeIdForWeek(week: number): number | null {

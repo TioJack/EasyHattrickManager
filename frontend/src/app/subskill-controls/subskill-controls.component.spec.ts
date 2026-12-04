@@ -1,5 +1,5 @@
-import {Component} from '@angular/core';
-import {NgIf} from '@angular/common';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
+
 import {TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {provideTranslateService} from '@ngx-translate/core';
@@ -13,10 +13,15 @@ import {PlayService} from '../services/play.service';
 import {UserConfigService} from '../services/user-config.service';
 import {PlayerInfo, UserConfig} from '../services/model/data-response';
 
-@Component({standalone: true, imports: [NgIf, PlayerCardComponent, PlayerTableComponent, SubskillControlsComponent],
+@Component({standalone: true, imports: [PlayerCardComponent, PlayerTableComponent, SubskillControlsComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<app-subskill-controls />
-    <app-player-card *ngIf="!table" [player]="player" />
-    <app-player-table *ngIf="table" [players]="[player]" />`})
+    @if (!table) {
+      <app-player-card [player]="player" />
+    }
+    @if (table) {
+      <app-player-table [players]="[player]" />
+    }`})
 class EditorHost {
   table = false;
   player = {id: 4, firstName: 'Test', lastName: 'Player', age: 20, ageDays: 0, salary: 1000,

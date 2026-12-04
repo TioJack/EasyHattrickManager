@@ -1,9 +1,13 @@
-<div *ngIf="skill != undefined" class="ht-bar" [style]="'width:' + this.width">
-  <div class="bar-max w-100">
-    <span class="bar-denomination">{{ skill | skillLevel }}</span>
-    <app-skill-change-indicator *ngIf="change" class="arrow" [change]="change"></app-skill-change-indicator>
+@if (skill != undefined) {
+  <div class="ht-bar" [style]="'width:' + this.width">
+    <div class="bar-max w-100">
+      <span class="bar-denomination">{{ skill | skillLevel }}</span>
+      @if (change) {
+        <app-skill-change-indicator class="arrow" [change]="change"></app-skill-change-indicator>
+      }
+    </div>
+    <div class="bar-level" [style]="'width:' + this.percentage + '%'">
+      <span class="bar-denomination">{{ skill | skillLevel }}</span>
+    </div>
   </div>
-  <div class="bar-level" [style]="'width:' + this.percentage + '%'">
-    <span class="bar-denomination">{{ skill | skillLevel }}</span>
-  </div>
-</div>
+}

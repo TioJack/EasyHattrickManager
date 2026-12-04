@@ -118,7 +118,7 @@ describe('Player table with zero skills', () => {
     const fixture = TestBed.createComponent(PlayerTableComponent);
     fixture.componentRef.setInput('players', [
       {...zeroPlayer, playerExpInfo: {exp: 0.35 / 100}},
-      {...zeroPlayer, experience: 6, playerExpInfo: {exp: 6.999999999999999}}
+      {...zeroPlayer, id: 456, experience: 6, playerExpInfo: {exp: 6.999999999999999}}
     ]);
     fixture.detectChanges();
     const rows = fixture.nativeElement.querySelectorAll('tbody tr');

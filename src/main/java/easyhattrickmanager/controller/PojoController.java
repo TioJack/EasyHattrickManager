@@ -25,7 +25,6 @@ import java.util.Objects;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.atteo.evo.inflector.English;
-import org.mapstruct.ap.internal.util.Strings;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -162,7 +161,7 @@ public class PojoController {
             codeBuilder
                 .append("\t").append("@JacksonXmlProperty(localName = \"").append(nodeName).append("\", isAttribute = true)\n")
                 .append("\t").append("private ").append(getType(jsonNode, nodeName)).append(" ").append(normalizeName(nodeName)).append(";\n\n");
-        } else if (Strings.isEmpty(nodeName)) {
+        } else if (nodeName == null || nodeName.isEmpty()) {
             codeBuilder
                 .append("\t").append("@JacksonXmlText\n")
                 .append("\t").append("private ").append(getType(jsonNode, nodeName)).append(" ").append("text").append(";\n\n");

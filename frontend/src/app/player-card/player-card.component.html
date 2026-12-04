@@ -1,40 +1,59 @@
-<div class="card container" *ngIf="player && userConfig">
-  <div class="row player-card-header">
-    <div class="col-9 text-start fw-bold fs-6">
-      <span *ngIf="player.playerNumber">{{ player.playerNumber }}. </span>
-      <a target="_blank" href="http://hattrick.org/goto.ashx?path=/Club/Players/Player.aspx?playerId={{ player.id }}">
-        <span>
-          {{ player.firstName }}
-          <span *ngIf="player.nickName">'{{ player.nickName }}'</span>
-          {{ player.lastName }}
-        </span>
-      </a>
-      <img *ngIf="player.motherClubBonus" src="assets/status/motherClubBonus.png" alt="" class="icon"/>
-      <img *ngIf="player.injuryLevel == 0" src="assets/injury/0.png" alt="" class="icon"/>
-      <img *ngIf="player.injuryLevel > 0" src="assets/injury/1.png" alt="" title="{{ player.injuryLevel ==  999 ? '∞' : player.injuryLevel }}" class="icon"/>
-      <img *ngIf="player.cards > 0" src="assets/cards/{{ player.cards }}.png" alt="" class="icon"/>
-      <img *ngIf="player.transferListed" src="assets/status/onSale.png" alt="" class="icon"/>
-    </div>
-    <div class="col-3 text-end">
-      <a [routerLink]="['/player', player.id]" target="_blank">
-        <i class="tab-icon bi bi-bar-chart fs-6 me-2"></i>
-      </a>
-      <img src="assets/flags/{{ player.countryId }}.png" alt="" class="shadow-2"/>
-    </div>
-  </div>
-  <div class="row align-items-stretch">
-    <div class="col-10">
-      <div class="row">
-        <div class="col-12 text-start fs-90 text-nowrap">
-          {{ 'ehm.person' | translate | firstCapitalize }} {{ 'ht.agreeability-' + player.agreeability | translate }},
-          {{ 'ht.agressiveness-' + player.aggressiveness | translate }} {{ 'ehm.and' | translate }}
-          {{ 'ht.honesty-' + player.honesty | translate }}.
-        </div>
+@if (player && userConfig) {
+  <div class="card container">
+    <div class="row player-card-header">
+      <div class="col-9 text-start fw-bold fs-6">
+        @if (player.playerNumber) {
+          <span>{{ player.playerNumber }}. </span>
+        }
+        <a target="_blank" href="http://hattrick.org/goto.ashx?path=/Club/Players/Player.aspx?playerId={{ player.id }}">
+          <span>
+            {{ player.firstName }}
+            @if (player.nickName) {
+              <span>'{{ player.nickName }}'</span>
+            }
+            {{ player.lastName }}
+          </span>
+        </a>
+        @if (player.motherClubBonus) {
+          <img src="assets/status/motherClubBonus.png" alt="" class="icon"/>
+        }
+        @if (player.injuryLevel == 0) {
+          <img src="assets/injury/0.png" alt="" class="icon"/>
+        }
+        @if (player.injuryLevel > 0) {
+          <img src="assets/injury/1.png" alt="" title="{{ player.injuryLevel ==  999 ? '∞' : player.injuryLevel }}" class="icon"/>
+        }
+        @if (player.cards > 0) {
+          <img src="assets/cards/{{ player.cards }}.png" alt="" class="icon"/>
+        }
+        @if (player.transferListed) {
+          <img src="assets/status/onSale.png" alt="" class="icon"/>
+        }
       </div>
-      <div class="row">
-        <div class="col-12 text-start fs-90 text-nowrap">
-          {{ 'ehm.has' | translate | firstCapitalize }}
-          {{ 'ht.skill-level-' + player.experience | translate }} (<ng-container *ngIf="getExperienceParts() as parts">{{ parts.whole }}<span *ngIf="(userConfig.showSubSkills || subskillEditor.editing)" class="green"><app-subskill-input [player]="player" skill="experience" label="ht.skill-experience" [decimal]="parts.decimal"></app-subskill-input></span></ng-container>)
+      <div class="col-3 text-end">
+        <a [routerLink]="['/player', player.id]" target="_blank">
+          <i class="tab-icon bi bi-bar-chart fs-6 me-2"></i>
+        </a>
+        <img src="assets/flags/{{ player.countryId }}.png" alt="" class="shadow-2"/>
+      </div>
+    </div>
+    <div class="row align-items-stretch">
+      <div class="col-10">
+        <div class="row">
+          <div class="col-12 text-start fs-90 text-nowrap">
+            {{ 'ehm.person' | translate | firstCapitalize }} {{ 'ht.agreeability-' + player.agreeability | translate }},
+            {{ 'ht.agressiveness-' + player.aggressiveness | translate }} {{ 'ehm.and' | translate }}
+            {{ 'ht.honesty-' + player.honesty | translate }}.
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12 text-start fs-90 text-nowrap">
+            {{ 'ehm.has' | translate | firstCapitalize }}
+            {{ 'ht.skill-level-' + player.experience | translate }} (@if (getExperienceParts(); as parts) {
+            {{ parts.whole }}@if ((userConfig.showSubSkills || subskillEditor.editing)) {
+            <span class="green"><app-subskill-input [player]="player" skill="experience" label="ht.skill-experience" [decimal]="parts.decimal"></app-subskill-input></span>
+          }
+          })
           {{ 'ht.skill-experience' | translate | lowercase }},
           {{ 'ht.skill-level-' + player.leadership | translate }} ({{ player.leadership }})
           {{ 'ht.skill-leadership' | translate | lowercase }} {{ 'ehm.and' | translate }}
@@ -44,157 +63,184 @@
       </div>
     </div>
     <div class="col-2 text-end d-flex align-items-center justify-content-end">
-      <span *ngIf="player.playerCategoryId != 0" class="player-category" title="{{ 'ehm.category-name-' + player.playerCategoryId | translate | firstCapitalize }}">
-        {{ 'ehm.category-abbr-' + player.playerCategoryId | translate | firstCapitalize }}
-      </span>
+      @if (player.playerCategoryId != 0) {
+        <span class="player-category" title="{{ 'ehm.category-name-' + player.playerCategoryId | translate | firstCapitalize }}">
+          {{ 'ehm.category-abbr-' + player.playerCategoryId | translate | firstCapitalize }}
+        </span>
+      }
     </div>
   </div>
   <div class="row">
     <div class="col w-100">
       <table class="w-100 player-card-table">
         <colgroup>
-          <col class="player-card-col-avatar"/>
-          <col class="player-card-col-label-left"/>
-          <col class="player-card-col-value-left"/>
-          <col class="player-card-col-value-left-2"/>
-          <col class="player-card-col-label-right"/>
-          <col class="player-card-col-bar"/>
-          <col class="player-card-col-value-right"/>
-        </colgroup>
-        <tr>
-          <td rowspan="7">
-            <img [src]="'assets/avatars/' + player.id + '.png'" (error)="onImageError($event)" alt="" class="shadow-6"/>
-          </td>
-          <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ehm.age' | translate | firstCapitalize">{{ 'ehm.age' | translate | firstCapitalize }}</td>
-          <td class="text-start text-nowrap align-middle" colspan="2">{{ player.age }}{{ 'ehm.years' | translate | firstLetter }} {{ player.ageDays }}{{ 'ehm.days' | translate | firstLetter }}</td>
-          <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-keeper' | translate) + (getTraining('keeper') ? ' ' + getTraining('keeper') : '')" [ngStyle]="getBackgroundColor('keeper')">{{ 'ht.skill-keeper' | translate }}</td>
-          <td [title]="getTraining('keeper')" [ngStyle]="getBackgroundColor('keeper')">
-            <app-skill [skill]="player.keeperSkill" [max]="20" [change]="player.changes?.['keeperSkill']"></app-skill>
-          </td>
-          <td class="text-end" style="width: 3%;" [title]="getTraining('keeper')" [ngStyle]="getBackgroundColor('keeper')">
-            <ng-container *ngIf="getSubskillParts(player.keeperSkill, player.playerSubSkill?.keeper) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green" [ngStyle]="getDecimalColor('keeper')"><app-subskill-input [player]="player" skill="keeper" label="ht.skill-keeper" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
-          </td>
-        </tr>
-        <tr>
-          <td class="text-end pe-1 align-middle player-card-label hidden-text" [attr.title]="'ehm.tsi' | translate">
-            {{ 'ehm.tsi' | translate }}
-          </td>
-          <td class="text-start text-nowrap align-middle" colspan="2">{{ player.tsi | numberSeparator }}</td>
-          <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-defender' | translate) + (getTraining('defender') ? ' ' + getTraining('defender') : '')" [ngStyle]="getBackgroundColor('defender')">{{ 'ht.skill-defender' | translate }}</td>
-          <td [title]="getTraining('defender')" [ngStyle]="getBackgroundColor('defender')">
-            <app-skill [skill]="player.defenderSkill" [max]="20" [change]="player.changes?.['defenderSkill']"></app-skill>
-          </td>
-          <td class="text-end" [title]="getTraining('defender')" [ngStyle]="getBackgroundColor('defender')">
-            <ng-container *ngIf="getSubskillParts(player.defenderSkill, player.playerSubSkill?.defender) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green" [ngStyle]="getDecimalColor('defender')"><app-subskill-input [player]="player" skill="defender" label="ht.skill-defender" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
-          </td>
-        </tr>
-        <tr>
-          <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ehm.wage' | translate | firstCapitalize">{{ 'ehm.wage' | translate | firstCapitalize }}</td>
-          <td class="text-start text-nowrap align-middle" colspan="2">{{ player.salary | salary:userConfig.currency }}</td>
-          <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-playmaker' | translate) + (getTraining('playmaker') ? ' ' + getTraining('playmaker') : '')" [ngStyle]="getBackgroundColor('playmaker')">{{ 'ht.skill-playmaker' | translate }}</td>
-          <td [title]="getTraining('playmaker')" [ngStyle]="getBackgroundColor('playmaker')">
-            <app-skill [skill]="player.playmakerSkill" [max]="20" [change]="player.changes?.['playmakerSkill']"></app-skill>
-          </td>
-          <td class="text-end" [title]="getTraining('playmaker')" [ngStyle]="getBackgroundColor('playmaker')">
-            <ng-container *ngIf="getSubskillParts(player.playmakerSkill, player.playerSubSkill?.playmaker) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green" [ngStyle]="getDecimalColor('playmaker')"><app-subskill-input [player]="player" skill="playmaker" label="ht.skill-playmaker" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
-          </td>
-        </tr>
-        <tr>
-          <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ht.specialty' | translate">{{ 'ht.specialty' | translate }}</td>
-          <td class="text-start text-nowrap align-middle hidden-text" colspan="2">
-            <app-specialty [specialty]="player.specialty"></app-specialty>
-          </td>
-          <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-winger' | translate) + (getTraining('winger') ? ' ' + getTraining('winger') : '')" [ngStyle]="getBackgroundColor('winger')">{{ 'ht.skill-winger' | translate }}</td>
-          <td [title]="getTraining('winger')" [ngStyle]="getBackgroundColor('winger')">
-            <app-skill [skill]="player.wingerSkill" [max]="20" [change]="player.changes?.['wingerSkill']"></app-skill>
-          </td>
-          <td class="text-end" [title]="getTraining('winger')" [ngStyle]="getBackgroundColor('winger')">
-            <ng-container *ngIf="getSubskillParts(player.wingerSkill, player.playerSubSkill?.winger) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green" [ngStyle]="getDecimalColor('winger')"><app-subskill-input [player]="player" skill="winger" label="ht.skill-winger" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
-          </td>
-        </tr>
-        <tr>
-          <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ht.skill-form' | translate">{{ 'ht.skill-form' | translate }}</td>
-          <td class="text-start text-nowrap align-middle" colspan="2">
-            <span class="d-inline-flex align-items-baseline">
-              <app-skill [skill]="player.playerForm" [max]="8" [class]="getConditionBarClass(player.playerForm)"></app-skill>
-              <ng-container *ngIf="getDecimalParts(((userConfig?.showSubSkills || subskillEditor.editing) ? getFormWithSublevel() : player.playerForm), 2) as parts">
-                <ng-container *ngTemplateOutlet="weeklyChange; context: {$implicit: player.changes?.['playerForm']}"></ng-container>
-                <span [attr.title]="getExpectedFormTooltip()">{{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green"><app-subskill-input [player]="player" skill="form" label="ht.skill-form" [locked]="player.playerForm >= 8" [decimal]="parts.decimal"></app-subskill-input></span></span>
-              </ng-container>
-            </span>
-          </td>
-          <td class="text-end pe-1 hidden-text" [attr.title]="('ht.skill-passer' | translate) + (getTraining('passing') ? ' ' + getTraining('passing') : '')" [ngStyle]="getBackgroundColor('passing')">{{ 'ht.skill-passer' | translate }}</td>
-          <td [title]="getTraining('passing')" [ngStyle]="getBackgroundColor('passing')">
-            <app-skill [skill]="player.passingSkill" [max]="20" [change]="player.changes?.['passingSkill']"></app-skill>
-          </td>
-          <td class="text-end" [title]="getTraining('passing')" [ngStyle]="getBackgroundColor('passing')">
-            <ng-container *ngIf="getSubskillParts(player.passingSkill, player.playerSubSkill?.passing) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green" [ngStyle]="getDecimalColor('passing')"><app-subskill-input [player]="player" skill="passing" label="ht.skill-passer" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
-          </td>
-        </tr>
-        <tr>
-          <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ht.skill-stamina' | translate">{{ 'ht.skill-stamina' | translate }}</td>
-          <td class="text-start text-nowrap align-middle" colspan="2">
-            <span class="d-inline-flex align-items-baseline">
-              <app-skill [skill]="player.staminaSkill" [max]="9" [class]="getConditionBarClass(player.staminaSkill)"></app-skill>
-              <ng-container *ngIf="getSubskillParts(player.staminaSkill, player.playerSubSkill?.stamina) as parts">
-                <ng-container *ngTemplateOutlet="weeklyChange; context: {$implicit: player.changes?.['staminaSkill']}"></ng-container>
-                <span>{{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green"><app-subskill-input [player]="player" skill="stamina" label="ht.skill-stamina" [locked]="player.staminaSkill >= 9" [decimal]="parts.decimal"></app-subskill-input></span></span>
-              </ng-container>
-            </span>
-          </td>
-          <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-scorer' | translate) + (getTraining('scorer') ? ' ' + getTraining('scorer') : '')" [ngStyle]="getBackgroundColor('scorer')">{{ 'ht.skill-scorer' | translate }}</td>
-          <td [title]="getTraining('scorer')" [ngStyle]="getBackgroundColor('scorer')">
-            <app-skill [skill]="player.scorerSkill" [max]="20" [change]="player.changes?.['scorerSkill']"></app-skill>
-          </td>
-          <td class="text-end" [title]="getTraining('scorer')" [ngStyle]="getBackgroundColor('scorer')">
-            <ng-container *ngIf="getSubskillParts(player.scorerSkill, player.playerSubSkill?.scorer) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green" [ngStyle]="getDecimalColor('scorer')"><app-subskill-input [player]="player" skill="scorer" label="ht.skill-scorer" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
-          </td>
-        </tr>
-        <tr>
-          <td class="text-end pe-1 align-middle hidden-text" title="HTMS">HTMS</td>
-          <td class="text-start text-nowrap align-middle" colspan="2">
-            <table class="htms-table">
-              <tr>
-                <td>{{ player.htms }}</td>
-                <td>|</td>
-                <td>{{ player.htms28 }}</td>
-              </tr>
-              <tr *ngIf="(userConfig?.showSubSkills || subskillEditor.editing) && subskillEditor.getHtms(player) as subskills" class="green">
-                <td>{{ subskills.htms }}</td>
-                <td>|</td>
-                <td>{{ subskills.htms28 }}</td>
-              </tr>
-            </table>
-          </td>
-          <td class="text-end pe-1 text-nowrap align-top hidden-text" [attr.title]="('ht.skill-kicker' | translate) + (getTraining('setPieces') ? ' ' + getTraining('setPieces') : '')" [ngStyle]="getBackgroundColor('setPieces')">{{ 'ht.skill-kicker' | translate }}</td>
-          <td class="align-top" [title]="getTraining('setPieces')" [ngStyle]="getBackgroundColor('setPieces')">
-            <app-skill [skill]="player.setPiecesSkill" [max]="20" [change]="player.changes?.['setPiecesSkill']"></app-skill>
-          </td>
-          <td class="text-end align-top" [title]="getTraining('setPieces')" [ngStyle]="getBackgroundColor('setPieces')">
-            <ng-container *ngIf="getSubskillParts(player.setPiecesSkill, player.playerSubSkill?.setPieces) as parts">
-              {{ parts.whole }}<span *ngIf="(userConfig?.showSubSkills || subskillEditor.editing)" class="green" [ngStyle]="getDecimalColor('setPieces')"><app-subskill-input [player]="player" skill="setPieces" label="ht.skill-kicker" [decimal]="parts.decimal"></app-subskill-input></span>
-            </ng-container>
-          </td>
-        </tr>
-      </table>
-    </div>
-  </div>
-  <ng-template #weeklyChange let-change>
-    <span class="weekly-change text-end">
-      <app-skill-change-indicator *ngIf="change" [change]="change" aria-hidden="true"></app-skill-change-indicator>
-      <span *ngIf="change" class="visually-hidden">{{ change > 0 ? '+' : '' }}{{ change }} </span>
+        <col class="player-card-col-avatar"/>
+        <col class="player-card-col-label-left"/>
+        <col class="player-card-col-value-left"/>
+        <col class="player-card-col-value-left-2"/>
+        <col class="player-card-col-label-right"/>
+        <col class="player-card-col-bar"/>
+        <col class="player-card-col-value-right"/>
+      </colgroup>
+      <tr>
+        <td rowspan="7">
+          <img [src]="'assets/avatars/' + player.id + '.png'" (error)="onImageError($event)" alt="" class="shadow-6"/>
+        </td>
+        <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ehm.age' | translate | firstCapitalize">{{ 'ehm.age' | translate | firstCapitalize }}</td>
+        <td class="text-start text-nowrap align-middle" colspan="2">{{ player.age }}{{ 'ehm.years' | translate | firstLetter }} {{ player.ageDays }}{{ 'ehm.days' | translate | firstLetter }}</td>
+        <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-keeper' | translate) + (getTraining('keeper') ? ' ' + getTraining('keeper') : '')" [ngStyle]="getBackgroundColor('keeper')">{{ 'ht.skill-keeper' | translate }}</td>
+        <td [title]="getTraining('keeper')" [ngStyle]="getBackgroundColor('keeper')">
+          <app-skill [skill]="player.keeperSkill" [max]="20" [change]="$safeNavigationMigration(player.changes?.['keeperSkill'])"></app-skill>
+        </td>
+        <td class="text-end" style="width: 3%;" [title]="getTraining('keeper')" [ngStyle]="getBackgroundColor('keeper')">
+          @if (getSubskillParts(player.keeperSkill, $safeNavigationMigration(player.playerSubSkill?.keeper)); as parts) {
+            {{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+            <span class="green" [ngStyle]="getDecimalColor('keeper')"><app-subskill-input [player]="player" skill="keeper" label="ht.skill-keeper" [decimal]="parts.decimal"></app-subskill-input></span>
+          }
+        }
+      </td>
+    </tr>
+    <tr>
+      <td class="text-end pe-1 align-middle player-card-label hidden-text" [attr.title]="'ehm.tsi' | translate">
+        {{ 'ehm.tsi' | translate }}
+      </td>
+      <td class="text-start text-nowrap align-middle" colspan="2">{{ player.tsi | numberSeparator }}</td>
+      <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-defender' | translate) + (getTraining('defender') ? ' ' + getTraining('defender') : '')" [ngStyle]="getBackgroundColor('defender')">{{ 'ht.skill-defender' | translate }}</td>
+      <td [title]="getTraining('defender')" [ngStyle]="getBackgroundColor('defender')">
+        <app-skill [skill]="player.defenderSkill" [max]="20" [change]="$safeNavigationMigration(player.changes?.['defenderSkill'])"></app-skill>
+      </td>
+      <td class="text-end" [title]="getTraining('defender')" [ngStyle]="getBackgroundColor('defender')">
+        @if (getSubskillParts(player.defenderSkill, $safeNavigationMigration(player.playerSubSkill?.defender)); as parts) {
+          {{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+          <span class="green" [ngStyle]="getDecimalColor('defender')"><app-subskill-input [player]="player" skill="defender" label="ht.skill-defender" [decimal]="parts.decimal"></app-subskill-input></span>
+        }
+      }
+    </td>
+  </tr>
+  <tr>
+    <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ehm.wage' | translate | firstCapitalize">{{ 'ehm.wage' | translate | firstCapitalize }}</td>
+    <td class="text-start text-nowrap align-middle" colspan="2">{{ player.salary | salary:userConfig.currency }}</td>
+    <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-playmaker' | translate) + (getTraining('playmaker') ? ' ' + getTraining('playmaker') : '')" [ngStyle]="getBackgroundColor('playmaker')">{{ 'ht.skill-playmaker' | translate }}</td>
+    <td [title]="getTraining('playmaker')" [ngStyle]="getBackgroundColor('playmaker')">
+      <app-skill [skill]="player.playmakerSkill" [max]="20" [change]="$safeNavigationMigration(player.changes?.['playmakerSkill'])"></app-skill>
+    </td>
+    <td class="text-end" [title]="getTraining('playmaker')" [ngStyle]="getBackgroundColor('playmaker')">
+      @if (getSubskillParts(player.playmakerSkill, $safeNavigationMigration(player.playerSubSkill?.playmaker)); as parts) {
+        {{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+        <span class="green" [ngStyle]="getDecimalColor('playmaker')"><app-subskill-input [player]="player" skill="playmaker" label="ht.skill-playmaker" [decimal]="parts.decimal"></app-subskill-input></span>
+      }
+    }
+  </td>
+</tr>
+<tr>
+  <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ht.specialty' | translate">{{ 'ht.specialty' | translate }}</td>
+  <td class="text-start text-nowrap align-middle hidden-text" colspan="2">
+    <app-specialty [specialty]="player.specialty"></app-specialty>
+  </td>
+  <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-winger' | translate) + (getTraining('winger') ? ' ' + getTraining('winger') : '')" [ngStyle]="getBackgroundColor('winger')">{{ 'ht.skill-winger' | translate }}</td>
+  <td [title]="getTraining('winger')" [ngStyle]="getBackgroundColor('winger')">
+    <app-skill [skill]="player.wingerSkill" [max]="20" [change]="$safeNavigationMigration(player.changes?.['wingerSkill'])"></app-skill>
+  </td>
+  <td class="text-end" [title]="getTraining('winger')" [ngStyle]="getBackgroundColor('winger')">
+    @if (getSubskillParts(player.wingerSkill, $safeNavigationMigration(player.playerSubSkill?.winger)); as parts) {
+      {{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+      <span class="green" [ngStyle]="getDecimalColor('winger')"><app-subskill-input [player]="player" skill="winger" label="ht.skill-winger" [decimal]="parts.decimal"></app-subskill-input></span>
+    }
+  }
+</td>
+</tr>
+<tr>
+  <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ht.skill-form' | translate">{{ 'ht.skill-form' | translate }}</td>
+  <td class="text-start text-nowrap align-middle" colspan="2">
+    <span class="d-inline-flex align-items-baseline">
+      <app-skill [skill]="player.playerForm" [max]="8" [class]="getConditionBarClass(player.playerForm)"></app-skill>
+      @if (getDecimalParts(((userConfig?.showSubSkills || subskillEditor.editing) ? getFormWithSublevel() : player.playerForm), 2); as parts) {
+        <ng-container *ngTemplateOutlet="weeklyChange; context: {$implicit: $safeNavigationMigration(player.changes?.['playerForm'])}"></ng-container>
+        <span [attr.title]="getExpectedFormTooltip()">{{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+          <span class="green"><app-subskill-input [player]="player" skill="form" label="ht.skill-form" [locked]="player.playerForm >= 8" [decimal]="parts.decimal"></app-subskill-input></span>
+        }</span>
+      }
     </span>
-  </ng-template>
+  </td>
+  <td class="text-end pe-1 hidden-text" [attr.title]="('ht.skill-passer' | translate) + (getTraining('passing') ? ' ' + getTraining('passing') : '')" [ngStyle]="getBackgroundColor('passing')">{{ 'ht.skill-passer' | translate }}</td>
+  <td [title]="getTraining('passing')" [ngStyle]="getBackgroundColor('passing')">
+    <app-skill [skill]="player.passingSkill" [max]="20" [change]="$safeNavigationMigration(player.changes?.['passingSkill'])"></app-skill>
+  </td>
+  <td class="text-end" [title]="getTraining('passing')" [ngStyle]="getBackgroundColor('passing')">
+    @if (getSubskillParts(player.passingSkill, $safeNavigationMigration(player.playerSubSkill?.passing)); as parts) {
+      {{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+      <span class="green" [ngStyle]="getDecimalColor('passing')"><app-subskill-input [player]="player" skill="passing" label="ht.skill-passer" [decimal]="parts.decimal"></app-subskill-input></span>
+    }
+  }
+</td>
+</tr>
+<tr>
+  <td class="text-end pe-1 align-middle hidden-text" [attr.title]="'ht.skill-stamina' | translate">{{ 'ht.skill-stamina' | translate }}</td>
+  <td class="text-start text-nowrap align-middle" colspan="2">
+    <span class="d-inline-flex align-items-baseline">
+      <app-skill [skill]="player.staminaSkill" [max]="9" [class]="getConditionBarClass(player.staminaSkill)"></app-skill>
+      @if (getSubskillParts(player.staminaSkill, $safeNavigationMigration(player.playerSubSkill?.stamina)); as parts) {
+        <ng-container *ngTemplateOutlet="weeklyChange; context: {$implicit: $safeNavigationMigration(player.changes?.['staminaSkill'])}"></ng-container>
+        <span>{{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+          <span class="green"><app-subskill-input [player]="player" skill="stamina" label="ht.skill-stamina" [locked]="player.staminaSkill >= 9" [decimal]="parts.decimal"></app-subskill-input></span>
+        }</span>
+      }
+    </span>
+  </td>
+  <td class="text-end pe-1 text-nowrap hidden-text" [attr.title]="('ht.skill-scorer' | translate) + (getTraining('scorer') ? ' ' + getTraining('scorer') : '')" [ngStyle]="getBackgroundColor('scorer')">{{ 'ht.skill-scorer' | translate }}</td>
+  <td [title]="getTraining('scorer')" [ngStyle]="getBackgroundColor('scorer')">
+    <app-skill [skill]="player.scorerSkill" [max]="20" [change]="$safeNavigationMigration(player.changes?.['scorerSkill'])"></app-skill>
+  </td>
+  <td class="text-end" [title]="getTraining('scorer')" [ngStyle]="getBackgroundColor('scorer')">
+    @if (getSubskillParts(player.scorerSkill, $safeNavigationMigration(player.playerSubSkill?.scorer)); as parts) {
+      {{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+      <span class="green" [ngStyle]="getDecimalColor('scorer')"><app-subskill-input [player]="player" skill="scorer" label="ht.skill-scorer" [decimal]="parts.decimal"></app-subskill-input></span>
+    }
+  }
+</td>
+</tr>
+<tr>
+  <td class="text-end pe-1 align-middle hidden-text" title="HTMS">HTMS</td>
+  <td class="text-start text-nowrap align-middle" colspan="2">
+    <table class="htms-table">
+      <tr>
+        <td>{{ player.htms }}</td>
+        <td>|</td>
+        <td>{{ player.htms28 }}</td>
+      </tr>
+      @if ((userConfig?.showSubSkills || subskillEditor.editing) && subskillEditor.getHtms(player); as subskills) {
+        <tr class="green">
+          <td>{{ subskills.htms }}</td>
+          <td>|</td>
+          <td>{{ subskills.htms28 }}</td>
+        </tr>
+      }
+    </table>
+  </td>
+  <td class="text-end pe-1 text-nowrap align-top hidden-text" [attr.title]="('ht.skill-kicker' | translate) + (getTraining('setPieces') ? ' ' + getTraining('setPieces') : '')" [ngStyle]="getBackgroundColor('setPieces')">{{ 'ht.skill-kicker' | translate }}</td>
+  <td class="align-top" [title]="getTraining('setPieces')" [ngStyle]="getBackgroundColor('setPieces')">
+    <app-skill [skill]="player.setPiecesSkill" [max]="20" [change]="$safeNavigationMigration(player.changes?.['setPiecesSkill'])"></app-skill>
+  </td>
+  <td class="text-end align-top" [title]="getTraining('setPieces')" [ngStyle]="getBackgroundColor('setPieces')">
+    @if (getSubskillParts(player.setPiecesSkill, $safeNavigationMigration(player.playerSubSkill?.setPieces)); as parts) {
+      {{ parts.whole }}@if ((userConfig?.showSubSkills || subskillEditor.editing)) {
+      <span class="green" [ngStyle]="getDecimalColor('setPieces')"><app-subskill-input [player]="player" skill="setPieces" label="ht.skill-kicker" [decimal]="parts.decimal"></app-subskill-input></span>
+    }
+  }
+</td>
+</tr>
+</table>
 </div>
+</div>
+<ng-template #weeklyChange let-change>
+  <span class="weekly-change text-end">
+    @if (change) {
+      <app-skill-change-indicator [change]="change" aria-hidden="true"></app-skill-change-indicator>
+    }
+    @if (change) {
+      <span class="visually-hidden">{{ change > 0 ? '+' : '' }}{{ change }} </span>
+    }
+  </span>
+</ng-template>
+</div>
+}

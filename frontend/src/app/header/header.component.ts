@@ -1,8 +1,8 @@
 import {SubskillControlsComponent} from '../subskill-controls/subskill-controls.component';
-import {Component, HostListener, Input, OnInit, ViewChild} from '@angular/core';
+import {Component, HostListener, Input, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {AuthService} from '../services/auth.service';
 import {PlayerInfo, Project, TeamExtendedInfo, WeeklyInfo} from '../services/model/data-response';
-import {AsyncPipe, DatePipe, NgForOf, NgIf} from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import {PlayService, ViewMode} from '../services/play.service';
 import {UserConfigService} from '../services/user-config.service';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -22,8 +22,9 @@ import {DEFAULT_DATE_FORMAT} from '../constants/global.constant';
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [SubskillControlsComponent, NgForOf, NgIf, TranslatePipe, LanguageComponent, CurrencyComponent, FirstCapitalizePipe, AsyncPipe, RouterLink, PlayerFilterComponent, PlayerSortComponent, AlertComponent, DatePipe, DateFormatComponent, ShowTrainingInfoComponent, ShowSubSkillsComponent],
+  imports: [SubskillControlsComponent, TranslatePipe, LanguageComponent, CurrencyComponent, FirstCapitalizePipe, AsyncPipe, RouterLink, PlayerFilterComponent, PlayerSortComponent, AlertComponent, DatePipe, DateFormatComponent, ShowTrainingInfoComponent, ShowSubSkillsComponent],
   templateUrl: './header.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent implements OnInit {

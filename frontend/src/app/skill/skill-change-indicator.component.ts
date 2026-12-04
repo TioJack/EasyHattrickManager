@@ -1,8 +1,9 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 
 @Component({
   selector: 'app-skill-change-indicator',
   template: `<span [class.decrease]="change < 0">{{ change > 0 ? '▲' : '▼' }}</span>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     :host {
       font-size: 1rem;

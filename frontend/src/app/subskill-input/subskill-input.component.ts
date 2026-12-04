@@ -1,20 +1,24 @@
-import {Component, Input} from '@angular/core';
-import {NgIf} from '@angular/common';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
+
 import {TranslatePipe} from '@ngx-translate/core';
 import {PlayerInfo} from '../services/model/data-response';
 import {EditableSubskill, SubskillEditService} from '../services/subskill-edit.service';
 
 @Component({
-  selector: 'app-subskill-input', standalone: true, imports: [NgIf, TranslatePipe],
-  template: `<span>.</span><input *ngIf="editor.editing && !locked; else display" type="text" inputmode="numeric"
-    autocomplete="off" spellcheck="false" maxlength="2" pattern="[0-9]{1,2}"
-    [value]="editor.text(player, skill, decimal)" [disabled]="editor.saving"
-    [attr.aria-label]="(label | translate) + ' · ' + player.firstName + ' ' + player.lastName + ' · 00–99'"
-    [attr.aria-invalid]="!valid" [title]="'ehm.subskill-range' | translate"
-    (focus)="select($event)" (input)="change($event)" (blur)="pad($event)"
-    (keydown.arrowup)="step($event, 1)" (keydown.arrowdown)="step($event, -1)"
-    (keydown.enter)="blur($event)" (keydown.escape)="reset($event)">
-    <ng-template #display>{{ decimal }}</ng-template>`,
+  selector: 'app-subskill-input', standalone: true, imports: [TranslatePipe],
+  template: `<span>.</span>@if (editor.editing && !locked) {
+<input type="text" inputmode="numeric"
+  autocomplete="off" spellcheck="false" maxlength="2" pattern="[0-9]{1,2}"
+  [value]="editor.text(player, skill, decimal)" [disabled]="editor.saving"
+  [attr.aria-label]="(label | translate) + ' · ' + player.firstName + ' ' + player.lastName + ' · 00–99'"
+  [attr.aria-invalid]="!valid" [title]="'ehm.subskill-range' | translate"
+  (focus)="select($event)" (input)="change($event)" (blur)="pad($event)"
+  (keydown.arrowup)="step($event, 1)" (keydown.arrowdown)="step($event, -1)"
+  (keydown.enter)="blur($event)" (keydown.escape)="reset($event)">
+} @else {
+  <span>{{ decimal }}</span>
+}`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`:host { display: inline; white-space: nowrap; }
     input { width: 2ch; min-width: 2ch; box-sizing: content-box; padding: 0; margin: 0; border: 0;
       border-radius: 2px; outline: 1px solid transparent; background: transparent; color: inherit;

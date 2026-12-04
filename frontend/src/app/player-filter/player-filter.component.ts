@@ -1,6 +1,6 @@
-import {Component, Input, OnDestroy, OnInit} from '@angular/core';
+import {Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {PlayerFilter, PlayerInfo, ProjectTrainingPlanner, UserConfig} from '../services/model/data-response';
-import {AsyncPipe, NgForOf, NgIf} from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import {UserConfigService} from '../services/user-config.service';
 import {PlayService, ViewMode} from '../services/play.service';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -12,12 +12,11 @@ import {combineLatest, map, Observable} from 'rxjs';
   standalone: true,
   imports: [
     AsyncPipe,
-    NgForOf,
-    NgIf,
     TranslatePipe,
     FirstCapitalizePipe
-  ],
+],
   templateUrl: './player-filter.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./player-filter.component.scss']
 })
 export class PlayerFilterComponent implements OnInit, OnDestroy {

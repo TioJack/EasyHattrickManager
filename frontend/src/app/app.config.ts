@@ -1,16 +1,15 @@
 import {ApplicationConfig, provideZoneChangeDetection} from '@angular/core';
 import {provideRouter} from '@angular/router';
 import {routes} from './app.routes';
-import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
+import {HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
 import {AuthInterceptor} from './interceptors/auth.interceptor';
-import {provideTranslateService, TranslateLoader} from '@ngx-translate/core';
-import {TranslateHttpLoader} from '@ngx-translate/http-loader';
+import {provideTranslateService} from '@ngx-translate/core';
+import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideHttpClient(),
     provideZoneChangeDetection({eventCoalescing: true}),
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(withXhr(), withInterceptorsFromDi()),
     provideRouter(routes),
     {
       provide: HTTP_INTERCEPTORS,
@@ -18,19 +17,15 @@ export const appConfig: ApplicationConfig = {
       multi: true
     },
     provideTranslateService({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: httpLoaderFactory,
-        deps: [HttpClient],
-      },
-      defaultLanguage: getBrowserLanguage(),
+      loader: provideTranslateHttpLoader({
+        prefix: 'assets/i18n/',
+        suffix: `.json?v=${Date.now()}`,
+        failOnError: true,
+      }),
+      fallbackLang: getBrowserLanguage(),
     }),
   ],
 };
-
-export function httpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http, 'assets/i18n/', `.json?v=${new Date().getTime()}`);
-}
 
 function getBrowserLanguage(): string {
   const code2LanguageId: Record<string, number> = {

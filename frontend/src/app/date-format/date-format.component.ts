@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {UserConfigService} from '../services/user-config.service';
 import {FormsModule} from '@angular/forms';
 
@@ -7,6 +7,7 @@ import {FormsModule} from '@angular/forms';
   imports: [
     FormsModule
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './date-format.component.html'
 })
 export class DateFormatComponent implements OnInit {

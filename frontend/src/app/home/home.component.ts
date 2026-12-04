@@ -1,5 +1,5 @@
-import {Component, OnInit} from '@angular/core';
-import {NgIf} from '@angular/common';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+
 import {DataResponse} from '../services/model/data-response';
 import {DataService} from '../services/data.service';
 import {HeaderComponent} from '../header/header.component';
@@ -10,7 +10,8 @@ import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [NgIf, HeaderComponent, MainComponent, TranslatePipe, FirstCapitalizePipe],
+  imports: [HeaderComponent, MainComponent, TranslatePipe, FirstCapitalizePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './home.component.html'
 })
 export class HomeComponent implements OnInit {

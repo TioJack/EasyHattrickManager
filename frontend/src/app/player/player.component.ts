@@ -1,11 +1,11 @@
-import {Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {PlayerInfo, PlayerTrainingInfo} from '../services/model/data-response';
 import {Chart, ChartConfiguration, ChartEvent, LegendElement, LegendItem, registerables} from 'chart.js';
 import {ActivatedRoute} from '@angular/router';
 import {DataService} from '../services/data.service';
 import {WeekInfo} from './model/week-info';
 import {TranslateService} from '@ngx-translate/core';
-import {DatePipe, NgIf} from '@angular/common';
+import { DatePipe } from '@angular/common';
 import {DEFAULT_DATE_FORMAT} from '../constants/global.constant';
 import {PlayerDataResponse} from '../services/model/player-data-response';
 
@@ -14,11 +14,10 @@ Chart.register(...registerables);
 @Component({
   selector: 'app-player',
   standalone: true,
-  imports: [
-    NgIf
-  ],
+  imports: [],
   providers: [DatePipe],
   templateUrl: './player.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./player.component.scss']
 })
 export class PlayerComponent implements OnInit, OnDestroy {

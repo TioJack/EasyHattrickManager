@@ -1,12 +1,13 @@
-import {Component, Input} from '@angular/core';
-import {NgIf} from '@angular/common';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
+
 import {TranslatePipe} from '@ngx-translate/core';
 
 @Component({
   selector: 'app-specialty',
   standalone: true,
-  imports: [NgIf, TranslatePipe],
+  imports: [TranslatePipe],
   templateUrl: './specialty.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./specialty.component.scss']
 })
 export class SpecialtyComponent {

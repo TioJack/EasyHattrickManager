@@ -1,5 +1,5 @@
-import {Component} from '@angular/core';
-import {NgIf} from '@angular/common';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
+
 import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
 import {TranslatePipe} from '@ngx-translate/core';
 
@@ -7,11 +7,11 @@ import {TranslatePipe} from '@ngx-translate/core';
   selector: 'app-alert',
   standalone: true,
   imports: [
-    NgIf,
     FirstCapitalizePipe,
     TranslatePipe
-  ],
+],
   templateUrl: './alert.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./alert.component.scss']
 })
 export class AlertComponent {

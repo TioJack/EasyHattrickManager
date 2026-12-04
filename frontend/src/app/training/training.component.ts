@@ -1,8 +1,8 @@
-import {AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy} from '@angular/core';
 import {TrainingInfo} from '../services/model/data-response';
 import {PlayService} from '../services/play.service';
 import {TrainingStats} from '../services/model/training-stats';
-import {NgIf} from '@angular/common';
+
 import {Chart, ChartConfiguration, registerables} from 'chart.js';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
@@ -13,10 +13,10 @@ Chart.register(...registerables);
 @Component({
   selector: 'app-training',
   imports: [
-    NgIf,
     TranslatePipe,
     FirstCapitalizePipe
-  ],
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './training.component.html'
 })
 export class TrainingComponent implements OnInit, AfterViewInit, OnDestroy {

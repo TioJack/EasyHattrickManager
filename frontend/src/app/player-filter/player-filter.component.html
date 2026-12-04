@@ -16,12 +16,12 @@
     </div>
     <div class="form-check">
       <input class="form-check-input"
-             type="radio"
-             name="filterMode"
-             id="exclusiveMode"
-             value="exclusive"
-             [checked]="filter.mode == 'exclusive'"
-             (change)="onFilterModeChange('exclusive')">
+        type="radio"
+        name="filterMode"
+        id="exclusiveMode"
+        value="exclusive"
+        [checked]="filter.mode == 'exclusive'"
+        (change)="onFilterModeChange('exclusive')">
       <label class="form-check-label text-nowrap" for="exclusiveMode">
         {{ 'ehm.exclusive-mode' | translate | firstCapitalize }} <i class="bi bi-info-circle ms-2 fs-6" title="{{ 'ehm.exclusive-mode-help' | translate | firstCapitalize }}"></i>
       </label>
@@ -40,19 +40,23 @@
   </h6>
   <div class="player-list-filter-container">
     @let currentWeekPlayerIds = currentWeekPlayerIds$ | async;
-    <div *ngFor="let player of players; let i = index; trackBy: trackByPlayerId" class="form-check text-nowrap"
-         [class.bg-light]="i % 2 === 0"
-         [class.bg-gray-dark]="i % 2 !== 0">
-      <input class="form-check-input" type="checkbox" [id]="'player-' + player.id" [value]="player.id"
-             [checked]="isPlayerSelected(player.id)"
-             (change)="onPlayerChange(player, $event)">
-      <label class="form-check-label" [for]="'player-' + player.id"
-             [class.inactive-player]="currentWeekPlayerIds !== null && !currentWeekPlayerIds.has(player.id)">
-        {{ player.firstName }}
-        <ng-content *ngIf="player.nickName">'{{ player.nickName }}'</ng-content>
-        {{ player.lastName }}
-        ({{ player.id }})
-      </label>
-    </div>
+    @for (player of players; track trackByPlayerId(i, player); let i = $index) {
+      <div class="form-check text-nowrap"
+        [class.bg-light]="i % 2 === 0"
+        [class.bg-gray-dark]="i % 2 !== 0">
+        <input class="form-check-input" type="checkbox" [id]="'player-' + player.id" [value]="player.id"
+          [checked]="isPlayerSelected(player.id)"
+          (change)="onPlayerChange(player, $event)">
+        <label class="form-check-label" [for]="'player-' + player.id"
+          [class.inactive-player]="currentWeekPlayerIds !== null && !currentWeekPlayerIds.has(player.id)">
+          {{ player.firstName }}
+          @if (player.nickName) {
+            <ng-content>'{{ player.nickName }}'</ng-content>
+          }
+          {{ player.lastName }}
+          ({{ player.id }})
+        </label>
+      </div>
+    }
   </div>
 </div>

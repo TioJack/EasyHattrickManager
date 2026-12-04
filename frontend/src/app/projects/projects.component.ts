@@ -1,6 +1,6 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {DataResponse, Project} from '../services/model/data-response';
-import {CommonModule, NgForOf, NgIf} from '@angular/common';
+
 import {FormsModule} from '@angular/forms';
 import {DataService} from '../services/data.service';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -13,16 +13,14 @@ import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
   selector: 'app-projects',
   standalone: true,
   imports: [
-    NgForOf,
-    NgIf,
     FormsModule,
-    CommonModule,
     TranslatePipe,
     FirstLetterPipe,
     RouterLink,
     FirstCapitalizePipe
-  ],
+],
   templateUrl: './projects.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./projects.component.scss']
 })
 export class ProjectsComponent implements OnInit {

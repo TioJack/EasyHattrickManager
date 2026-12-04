@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
 import {TranslatePipe} from '@ngx-translate/core';
 import {PlayerSort, Project, ProjectTrainingPlanner} from '../services/model/data-response';
@@ -13,6 +13,7 @@ import {FormsModule} from '@angular/forms';
     TranslatePipe,
     FormsModule
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './player-sort.component.html'
 })
 export class PlayerSortComponent implements OnInit {

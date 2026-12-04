@@ -16,10 +16,12 @@
                 class="form-control"
                 [(ngModel)]="user.username"
                 required
-              />
-              <div *ngIf="registerForm.submitted && !user.username" class="text-danger small">
-                {{ 'ehm.username-required' | translate | firstCapitalize }}
-              </div>
+                />
+              @if (registerForm.submitted && !user.username) {
+                <div class="text-danger small">
+                  {{ 'ehm.username-required' | translate | firstCapitalize }}
+                </div>
+              }
             </div>
             <div class="form-group mb-3">
               <label for="password" class="form-label">{{ 'ehm.password' | translate | firstCapitalize }}</label>
@@ -30,10 +32,12 @@
                 class="form-control"
                 [(ngModel)]="user.password"
                 required
-              />
-              <div *ngIf="registerForm.submitted && !user.password" class="text-danger small">
-                {{ 'ehm.password-required' | translate | firstCapitalize }}
-              </div>
+                />
+              @if (registerForm.submitted && !user.password) {
+                <div class="text-danger small">
+                  {{ 'ehm.password-required' | translate | firstCapitalize }}
+                </div>
+              }
             </div>
             <div class="form-group mb-3">
               <label for="confirmPassword" class="form-label">{{ 'ehm.password-repeat' | translate | firstCapitalize }}</label>
@@ -44,13 +48,17 @@
                 class="form-control"
                 [(ngModel)]="confirmPassword"
                 required
-              />
-              <div *ngIf="registerForm.submitted && !confirmPassword" class="text-danger small">
-                {{ 'ehm.password-repeat-required' | translate | firstCapitalize }}
-              </div>
-              <div *ngIf="registerForm.submitted && confirmPassword && user.password !== confirmPassword" class="text-danger small">
-                {{ 'ehm.password-no-match' | translate | firstCapitalize }}
-              </div>
+                />
+              @if (registerForm.submitted && !confirmPassword) {
+                <div class="text-danger small">
+                  {{ 'ehm.password-repeat-required' | translate | firstCapitalize }}
+                </div>
+              }
+              @if (registerForm.submitted && confirmPassword && user.password !== confirmPassword) {
+                <div class="text-danger small">
+                  {{ 'ehm.password-no-match' | translate | firstCapitalize }}
+                </div>
+              }
             </div>
             <div class="alert alert-warning text-center mb-3" role="alert">
               <i class="bi bi-exclamation-circle me-2"></i>
@@ -64,9 +72,11 @@
             </button>
           </form>
         </div>
-        <div *ngIf="errorMessage" class="card-footer text-danger text-center">
-          {{ errorMessage }}
-        </div>
+        @if (errorMessage) {
+          <div class="card-footer text-danger text-center">
+            {{ errorMessage }}
+          </div>
+        }
       </div>
     </div>
   </div>

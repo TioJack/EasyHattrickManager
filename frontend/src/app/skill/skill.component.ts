@@ -1,16 +1,16 @@
-import {Component, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
+import {Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import {SkillLevelPipe} from '../pipes/skill-level.pipe';
-import {NgIf} from '@angular/common';
+
 import {SkillChangeIndicatorComponent} from './skill-change-indicator.component';
 
 @Component({
   selector: 'app-skill',
   imports: [
     SkillLevelPipe,
-    NgIf,
     SkillChangeIndicatorComponent
-  ],
+],
   templateUrl: './skill.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./skill.component.scss']
 })
 export class SkillComponent implements OnInit, OnChanges {

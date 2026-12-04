@@ -3,25 +3,33 @@
     <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5 col-xxl-4">
       <div class="card shadow">
         <div class="card-body text-center">
-          <div *ngIf="loading">
-            <h4>{{ 'ehm.processing-response' | translate }}</h4>
-            <div class="spinner-border text-primary" role="status"></div>
-          </div>
-          <div *ngIf="saveResponse" class="alert alert-success">
-            <h4>{{ 'ehm.welcome' | translate | firstCapitalize }}, {{ saveResponse.username }}!</h4>
-            <p>{{ 'ehm.now-on' | translate | firstCapitalize }}:</p>
-            <ul class="list-group">
-              <li class="list-group-item" *ngFor="let team of saveResponse.teams">
-                {{ team }}
-              </li>
-            </ul>
-            <div class="mt-3 text-center">
-              <a routerLink="/login" class="text-decoration-none">{{ 'ehm.log-in-here-now' | translate | firstCapitalize }}</a>
+          @if (loading) {
+            <div>
+              <h4>{{ 'ehm.processing-response' | translate }}</h4>
+              <div class="spinner-border text-primary" role="status"></div>
             </div>
-          </div>
-          <div *ngIf="errorMessage" class="alert alert-danger">
-            {{ errorMessage }}
-          </div>
+          }
+          @if (saveResponse) {
+            <div class="alert alert-success">
+              <h4>{{ 'ehm.welcome' | translate | firstCapitalize }}, {{ saveResponse.username }}!</h4>
+              <p>{{ 'ehm.now-on' | translate | firstCapitalize }}:</p>
+              <ul class="list-group">
+                @for (team of saveResponse.teams; track team) {
+                  <li class="list-group-item">
+                    {{ team }}
+                  </li>
+                }
+              </ul>
+              <div class="mt-3 text-center">
+                <a routerLink="/login" class="text-decoration-none">{{ 'ehm.log-in-here-now' | translate | firstCapitalize }}</a>
+              </div>
+            </div>
+          }
+          @if (errorMessage) {
+            <div class="alert alert-danger">
+              {{ errorMessage }}
+            </div>
+          }
         </div>
       </div>
     </div>

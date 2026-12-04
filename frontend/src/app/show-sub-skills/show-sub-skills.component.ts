@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {UserConfigService} from '../services/user-config.service';
 
@@ -7,6 +7,7 @@ import {UserConfigService} from '../services/user-config.service';
   imports: [
     FormsModule
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './show-sub-skills.component.html'
 })
 export class ShowSubSkillsComponent implements OnInit {

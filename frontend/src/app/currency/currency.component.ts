@@ -1,7 +1,7 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Currency} from '../services/model/data-response';
 import {UserConfigService} from '../services/user-config.service';
-import {NgForOf} from '@angular/common';
+
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {firstValueFrom} from 'rxjs';
@@ -10,11 +10,11 @@ import {DataService} from '../services/data.service';
 @Component({
   selector: 'app-currency',
   imports: [
-    NgForOf,
     ReactiveFormsModule,
     FormsModule,
     TranslatePipe
-  ],
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './currency.component.html'
 })
 export class CurrencyComponent implements OnInit {

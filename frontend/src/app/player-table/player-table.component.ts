@@ -1,7 +1,7 @@
 import {SubskillInputComponent} from '../subskill-input/subskill-input.component';
 import {EditableSubskill, SubskillEditService} from '../services/subskill-edit.service';
-import {AsyncPipe, NgForOf, NgIf, NgStyle, NgTemplateOutlet} from '@angular/common';
-import {Component, Input} from '@angular/core';
+import { AsyncPipe, NgStyle, NgTemplateOutlet } from '@angular/common';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {TranslatePipe} from '@ngx-translate/core';
 import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
@@ -26,9 +26,9 @@ interface SkillColumn {
 @Component({
   selector: 'app-player-table',
   standalone: true,
-  imports: [SubskillInputComponent, AsyncPipe, NgForOf, NgIf, NgStyle, NgTemplateOutlet, RouterLink, TranslatePipe, FirstCapitalizePipe,
-    FirstLetterPipe, NumberSeparatorPipe, SalaryPipe, SkillChangeIndicatorComponent],
+  imports: [SubskillInputComponent, AsyncPipe, NgStyle, NgTemplateOutlet, RouterLink, TranslatePipe, FirstCapitalizePipe, FirstLetterPipe, NumberSeparatorPipe, SalaryPipe, SkillChangeIndicatorComponent],
   templateUrl: './player-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./player-table.component.scss']
 })
 export class PlayerTableComponent {

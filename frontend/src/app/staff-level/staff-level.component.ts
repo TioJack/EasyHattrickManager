@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, Input, ChangeDetectionStrategy} from '@angular/core';
 import {TranslatePipe} from '@ngx-translate/core';
 import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
 
@@ -8,6 +8,7 @@ import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
     TranslatePipe,
     FirstCapitalizePipe
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './staff-level.component.html'
 })
 export class StaffLevelComponent {

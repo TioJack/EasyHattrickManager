@@ -1,5 +1,7 @@
 <select class="form-select w-auto d-inline" [(ngModel)]="selectedLanguageId" (change)="onLanguageChange($event)">
-  <option *ngFor="let language of languages" [value]="language.id">
-    {{ language.name }}
-  </option>
+  @for (language of languages; track language) {
+    <option [value]="language.id">
+      {{ language.name }}
+    </option>
+  }
 </select>

@@ -1,6 +1,6 @@
-import {Component, DestroyRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges} from '@angular/core';
+import {Component, DestroyRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {NgForOf, NgIf} from '@angular/common';
+
 import {FormsModule, NgForm} from '@angular/forms';
 import {TranslatePipe} from '@ngx-translate/core';
 import {FirstLetterPipe} from '../pipes/first-letter.pipe';
@@ -16,8 +16,9 @@ import {DataService} from '../services/data.service';
 @Component({
   selector: 'app-player-card-compact',
   standalone: true,
-  imports: [NgIf, NgForOf, FormsModule, TranslatePipe, FirstLetterPipe, FirstCapitalizePipe, NumberSeparatorPipe, SalaryPipe, SkillComponent],
+  imports: [FormsModule, TranslatePipe, FirstLetterPipe, FirstCapitalizePipe, NumberSeparatorPipe, SalaryPipe, SkillComponent],
   templateUrl: './player-card-compact.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./player-card-compact.component.scss']
 })
 export class PlayerCardCompactComponent implements OnInit, OnChanges {

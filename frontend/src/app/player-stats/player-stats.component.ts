@@ -1,5 +1,5 @@
-import {Component, OnInit} from '@angular/core';
-import {NgIf} from '@angular/common';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+
 import {PlayService} from '../services/play.service';
 import {PlayerStats} from '../services/model/player-stats';
 import {TranslatePipe} from '@ngx-translate/core';
@@ -14,14 +14,14 @@ import {NumberSeparatorPipe} from '../pipes/number-separator.pipe';
 @Component({
   selector: 'app-player-stats',
   imports: [
-    NgIf,
     TranslatePipe,
     FirstCapitalizePipe,
     SalaryPipe,
     FirstLetterPipe,
     SkillLevelPipe,
     NumberSeparatorPipe
-  ],
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './player-stats.component.html'
 })
 export class PlayerStatsComponent implements OnInit {

@@ -1,7 +1,7 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {AuthService} from '../services/auth.service';
-import {NgFor, NgIf} from '@angular/common';
+
 import {SaveResponse} from './model/save-response';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
@@ -9,8 +9,9 @@ import {FirstCapitalizePipe} from '../pipes/first-capitalize.pipe';
 @Component({
   selector: 'app-save',
   standalone: true,
-  imports: [NgIf, NgFor, RouterLink, TranslatePipe, FirstCapitalizePipe],
+  imports: [RouterLink, TranslatePipe, FirstCapitalizePipe],
   templateUrl: './save.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./save.component.scss']
 })
 export class SaveComponent implements OnInit {

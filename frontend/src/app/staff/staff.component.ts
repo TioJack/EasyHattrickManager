@@ -1,7 +1,7 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {StaffInfo} from '../services/model/data-response';
 import {PlayService} from '../services/play.service';
-import {LowerCasePipe, NgForOf, NgIf} from '@angular/common';
+import { LowerCasePipe } from '@angular/common';
 import {StaffLevelComponent} from '../staff-level/staff-level.component';
 import {TranslatePipe} from '@ngx-translate/core';
 import {DEFAULT_AVATAR} from '../constants/global.constant';
@@ -9,13 +9,12 @@ import {DEFAULT_AVATAR} from '../constants/global.constant';
 @Component({
   selector: 'app-staff',
   imports: [
-    NgIf,
     StaffLevelComponent,
     TranslatePipe,
-    LowerCasePipe,
-    NgForOf
-  ],
+    LowerCasePipe
+],
   templateUrl: './staff.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./staff.component.scss']
 })
 export class StaffComponent implements OnInit {

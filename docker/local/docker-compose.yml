@@ -15,7 +15,7 @@ services:
 
   ehm_backend:
     container_name: ehm_backend
-    image: amazoncorretto:20.0.2
+    image: amazoncorretto:25
     ports:
       - 1999:1999
       - 1998:1998

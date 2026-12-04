@@ -6,11 +6,13 @@
         {{ 'ehm.project' | translate | firstCapitalize }}: {{ selectedProject?.name }}
       </button>
       <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="teamDropdownMenuButton">
-        <li *ngFor="let project of dataResponse.userConfig.projects">
-          <button class="dropdown-item" (click)="selectProject(project)">
-            {{ project.name }}
-          </button>
-        </li>
+        @for (project of dataResponse.userConfig.projects; track project) {
+          <li>
+            <button class="dropdown-item" (click)="selectProject(project)">
+              {{ project.name }}
+            </button>
+          </li>
+        }
       </ul>
     </div>
 
@@ -78,46 +80,52 @@
   </div>
 
   <div class="header-group header-group--actions">
-    <div *ngIf="isViewMode('training-planner')" class="planner-project-actions">
-      <button
-        class="btn btn-success"
-        type="button"
-        [disabled]="!plannerDirty || !plannerCanSave"
-        (click)="savePlanner()"
-        title="Guardar planificación del proyecto">
-        <i class="bi bi-floppy"></i>
-      </button>
-      <button
-        class="btn btn-outline-secondary"
-        type="button"
-        [disabled]="!plannerDirty || !plannerCanSave"
-        (click)="reloadPlanner()"
-        title="Recargar planificación guardada">
-        <i class="bi bi-arrow-clockwise"></i>
-      </button>
-      <button
-        class="btn btn-outline-danger"
-        type="button"
-        [disabled]="!plannerCanClear"
-        (click)="clearPlanner()"
-        title="Borrar planificación">
-        <i class="bi bi-trash"></i>
-      </button>
-    </div>
+    @if (isViewMode('training-planner')) {
+      <div class="planner-project-actions">
+        <button
+          class="btn btn-success"
+          type="button"
+          [disabled]="!plannerDirty || !plannerCanSave"
+          (click)="savePlanner()"
+          title="Guardar planificación del proyecto">
+          <i class="bi bi-floppy"></i>
+        </button>
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          [disabled]="!plannerDirty || !plannerCanSave"
+          (click)="reloadPlanner()"
+          title="Recargar planificación guardada">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button
+          class="btn btn-outline-danger"
+          type="button"
+          [disabled]="!plannerCanClear"
+          (click)="clearPlanner()"
+          title="Borrar planificación">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    }
 
-    <app-subskill-controls *ngIf="isViewMode('players')"></app-subskill-controls>
+    @if (isViewMode('players')) {
+      <app-subskill-controls></app-subskill-controls>
+    }
 
-    <ng-container *ngIf="playService.playerListLayout$ | async as playerListLayout">
-    <button *ngIf="isViewMode('players')" class="btn btn-outline-primary" type="button"
-            id="playerListLayoutButton"
-            [attr.aria-pressed]="playerListLayout === 'table'"
-            [attr.aria-label]="(playerListLayout === 'table' ? 'ehm.view-player-cards' : 'ehm.view-player-table') | translate | firstCapitalize"
-            [title]="(playerListLayout === 'table' ? 'ehm.view-player-cards' : 'ehm.view-player-table') | translate | firstCapitalize"
-            (click)="playService.togglePlayerListLayout()">
-      <i class="bi" [class.bi-table]="playerListLayout !== 'table'"
-         [class.bi-grid]="playerListLayout === 'table'" aria-hidden="true"></i>
-    </button>
-    </ng-container>
+    @if (playService.playerListLayout$ | async; as playerListLayout) {
+      @if (isViewMode('players')) {
+        <button class="btn btn-outline-primary" type="button"
+          id="playerListLayoutButton"
+          [attr.aria-pressed]="playerListLayout === 'table'"
+          [attr.aria-label]="(playerListLayout === 'table' ? 'ehm.view-player-cards' : 'ehm.view-player-table') | translate | firstCapitalize"
+          [title]="(playerListLayout === 'table' ? 'ehm.view-player-cards' : 'ehm.view-player-table') | translate | firstCapitalize"
+          (click)="playService.togglePlayerListLayout()">
+          <i class="bi" [class.bi-table]="playerListLayout !== 'table'"
+          [class.bi-grid]="playerListLayout === 'table'" aria-hidden="true"></i>
+        </button>
+      }
+    }
 
     <div class="dropdown">
       <button class="btn btn-primary" type="button" id="dropdownFilterButton" data-bs-toggle="dropdown" aria-expanded="false">
